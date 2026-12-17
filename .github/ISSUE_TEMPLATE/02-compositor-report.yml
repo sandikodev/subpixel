@@ -1,0 +1,26 @@
+name: 🖥️ Compositor & Hardware Compatibility Report
+description: Laporkan hasil pengujian protokol Wayland, DMA-BUF, AT-SPI2, atau benchmark di perangkat Anda
+title: "[Env Report]: "
+labels: ["hardware-matrix", "benchmark"]
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: OS, Kernel & Compositor
+      placeholder: "Contoh: Arch Linux 7.2 / SwayFX 0.5.3 (wlroots 0.19) / Hyprland 0.x"
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: CPU & GPU
+      placeholder: "Contoh: Intel Celeron N4020 / UHD Graphics 600 (i915)"
+    validations:
+      required: true
+  - type: textarea
+    id: observations
+    attributes:
+      label: Hasil Observasi / Benchmark
+      description: Protokol apa yang tersedia, angka latensi (jika ada), atau quirk yang ditemukan?
+    validations:
+      required: true

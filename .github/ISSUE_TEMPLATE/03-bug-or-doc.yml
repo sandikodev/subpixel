@@ -1,0 +1,17 @@
+name: 📝 Dokumentasi / Bug Report
+description: Laporkan kesalahan teknis, typo, tautan rusak, atau bug implementasi
+title: "[Fix]: "
+labels: ["documentation", "triage"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Ringkasan Masalah
+      description: Jelaskan bagian dokumen atau kode yang perlu diperbaiki.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Usulan Perbaikan (Opsional)
+      description: Bagaimana seharusnya hal ini dijelaskan atau bekerja?

@@ -1,0 +1,42 @@
+name: 🔬 Research Proposal / Architecture RFC
+description: Ajukan ide riset, perbaikan arsitektur, atau eksperimen baru untuk subpixel-mcp
+title: "[RFC]: "
+labels: ["rfc", "research"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Terima kasih telah mengajukan ide riset! Tidak harus sudah berbentuk kode — ide konseptual yang matang sangat diterima.
+  - type: dropdown
+    id: layer
+    attributes:
+      label: Layer Arsitektur Terkait
+      options:
+        - "01 — Graphics & Byte Buffer (DRM/DMA-BUF/wlroots/PipeWire)"
+        - "02 — Hybrid Structural Grounding (IPC/AT-SPI2/USSG)"
+        - "03 — JEPA / V-JEPA Decision Framework"
+        - "04 — Deterministic Input & MCP Spec"
+        - "05 — Rust Stack & Build/Benchmark"
+        - "07 — Supergateway Integration & Security"
+        - "Lintas Layer / Lainnya"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Masalah atau Pertanyaan Riset
+      description: Bottleneck atau celah arsitektur apa yang ingin dijawab?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Pendekatan / Hipotesis yang Diusulkan
+      description: Jelaskan ide solusi, trade-off, dan bagaimana cara mengujinya secara terukur.
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: Referensi (Opsional)
+      description: Tautan paper, protokol Wayland, crate Rust, atau repo terkait.
