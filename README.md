@@ -8,7 +8,8 @@
 
 # subpixel-mcp
 
-**Zero-Screenshot, Byte-First, Hybrid-Semantic & JEPA-Driven *Computer Use* MCP Server (Rust)**
+**Zero-Screenshot, Byte-First, Hybrid-Semantic & JEPA-Driven *Computer Use* Engine (Rust)**
+*(dengan MCP sebagai adapter harness pertama; dapat diekspos lewat `stdio`, `Streamable HTTP`, Daemon IPC, CLI, maupun SDK)*
 
 [![Phase](https://img.shields.io/badge/Stage-Research_%26_Architecture_(Phase_0)-f59e0b?style=for-the-badge)](./docs/05-rust-crate-stack-and-research-roadmap.md)
 [![Language](https://img.shields.io/badge/Target_Stack-Rust_%7C_Linux_%7C_Windows_%7C_macOS_%7C_Redox_OS-ea580c?style=for-the-badge)](./docs/08-cross-platform-hal-and-redox.md)
@@ -24,6 +25,8 @@
 ## Mengapa `subpixel-mcp`?
 
 Hampir semua sistem *computer use* hari ini memakai cara yang sama: ambil **screenshot penuh**, kompres ke PNG/JPEG, kirim ke model multimodal/VLM, lalu minta model menebak koordinat `(x, y)` dari gambar. Pendekatan ini boros token, lambat di transfer jaringan, rentan meleset beberapa pixel, dan harus memfoto ulang layar hanya untuk tahu apakah klik tadi berhasil.
+
+> **Catatan Arsitektur Penting:** Pada proyek ini, **MCP hanyalah salah satu *socket* / protokol transport** untuk terhubung ke harness agen AI (Claude Desktop, Codex, Antigravity, OpenCode, dll.). Inti sebenarnya berada di engine **`subpixel-core` + `subpixel-jepa`** yang independen dari MCP maupun LLM harness tertentu — lihat kajian lengkapnya di **[Dokumen 10](./docs/10-industry-landscape-domain-workflows-and-mcp-decoupling.md)**.
 
 `subpixel-mcp` membalik pendekatannya dengan turun ke **layer grafis dan subsistem OS di bawah layar**:
 
@@ -62,7 +65,7 @@ Dirancang sebagai server MCP mandiri yang dapat dipakai langsung dari agen CLI/I
 - **Remote Workstation Assistant Hemat Token:** Berjalan di atas transport MCP jaringan (*Streamable HTTP* / *SSE*) tanpa streaming video atau gambar penuh.
 - **Reactive Waiting (`screen_wait_change`):** Menunggu perubahan byte nyata di region target daripada menebak `sleep`.
 
-> Baca penjelasan lengkap & contoh skenario di **[06 — Literatur Komunitas & Use Cases](./docs/06-use-cases-and-community-primer.md)** dan **[07 — Transport MCP, Deployment & Keamanan](./docs/07-transport-deployment-and-security.md)**.
+> Baca penjelasan lengkap, posisi dibanding Claude/OpenAI CUA/Manus/Antigravity, serta skenario nyata di domain non-developer (**marketing & marketplace**) pada **[06 — Literatur Komunitas & Use Cases](./docs/06-use-cases-and-community-primer.md)**, **[07 — Transport, Deployment & Keamanan](./docs/07-transport-deployment-and-security.md)**, dan **[10 — Kajian Lanskap Industri & Dekoupling dari MCP](./docs/10-industry-landscape-domain-workflows-and-mcp-decoupling.md)**.
 
 ---
 
@@ -113,6 +116,7 @@ Untuk eksperimen PoC Fase 0–2 sebelum ekspansi backend lintas OS, riset awal d
 | [07-transport-deployment-and-security.md](./docs/07-transport-deployment-and-security.md) | Transport native MCP (`stdio` & *Streamable HTTP*/*SSE* via `rmcp`), opsi bridge eksternal, *threat model*, dan guardrails keamanan host |
 | [08-cross-platform-hal-and-redox.md](./docs/08-cross-platform-hal-and-redox.md) | Desain **Platform Abstraction Layer (PAL)**, *zero-config runtime probe*, *graceful degradation* lintas DE/WM/Windows/macOS, dan kesiapan target native Rust **Redox OS** |
 | [09-os-display-taxonomy-and-capability-matrix.md](./docs/09-os-display-taxonomy-and-capability-matrix.md) | Taksonomi 7 lapis (Kernel/Seat/Init/DM/Display/DE/WM), peta kata kunci presisi (`libseat`, `libei`/`reis`, `AccessKit`, `wscons`, `Smithay`), status porting *BSD & Redox OS, dan pohon keputusan probe |
+| [10-industry-landscape-domain-workflows-and-mcp-decoupling.md](./docs/10-industry-landscape-domain-workflows-and-mcp-decoupling.md) | Kajian strategis: memisahkan **Core Engine** dari **MCP Socket**, peta perbandingan industri (Claude Cowork, OpenAI CUA/Codex, Meta Muse, Manus, Antigravity), serta uji tekan workflow **marketing & marketplace** |
 
 ---
 

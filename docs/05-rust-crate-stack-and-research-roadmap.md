@@ -8,10 +8,10 @@ Dokumen ini memetakan implementasi konkret di **Rust** beserta desain **Cargo Wo
 
 Agar inti proyek tidak terkunci pada satu OS atau C library, repositori dipisahkan menjadi workspace crate yang tegas:
 
-- **`subpixel-core`** *(100% Pure Rust, nol C FFI, kompatibel Linux/Windows/macOS/**Redox OS**)*:
+- **`subpixel-core`** *(100% Pure Rust, nol C FFI, independen dari MCP & kompatibel Linux/Windows/macOS/**Redox OS**)*:
   - Definisi 4 trait PAL (`FrameSource`, `WindowTreeSource`, `SemanticTreeSource`, `InputSink`), tipe `LinearFrameSlice`, `ByteFrameDelta`, USSG, segmentasi edge/kontras, `blake3`/`xxhash-rust`, dan antarmuka JEPA.
-- **`subpixel-mcp`** *(Lintas OS)*:
-  - `rmcp` (official Rust MCP SDK: `stdio` & *Streamable HTTP*), `tokio`, `serde`/`serde_json`, *runtime capability probe*, guardrails, dan audit logger.
+- **`subpixel-mcp`** *(Adapter Harness MCP — Lintas OS)*:
+  - `rmcp` (official Rust MCP SDK: `stdio` & *Streamable HTTP*), `tokio`, `serde`/`serde_json`, *runtime capability probe*, guardrails, dan audit logger. *(Dipisahkan dari core agar nantinya mudah didampingi adapter lain seperti `subpixel-cli`, `subpixel-daemon` gRPC/Unix socket, atau FFI/SDK bahasa lain — lihat [Dokumen 10](./10-industry-landscape-domain-workflows-and-mcp-decoupling.md).)*
 - **`subpixel-backend-unix`** *(Shared `#[cfg(unix)]` selain macOS/Redox: mencakup Linux + FreeBSD + OpenBSD + NetBSD untuk Wayland/PipeWire/X11/D-Bus, dengan `#[cfg(target_os = "linux")]` khusus ioctl kernel seperti `/dev/uinput` & `DRM`)*
 - **`subpixel-backend-windows`** *(`windows-rs`: `DXGI Desktop Duplication` + `IUIAutomation` + Win32 `SendInput`)*
 - **`subpixel-backend-macos`** *(`ScreenCaptureKit` + `AXUIElement` + `CGEventPost`)*
@@ -113,7 +113,8 @@ subpixel-mcp/
     ├── 06-use-cases-and-community-primer.md
     ├── 07-transport-deployment-and-security.md
     ├── 08-cross-platform-hal-and-redox.md
-    └── 09-os-display-taxonomy-and-capability-matrix.md
+    ├── 09-os-display-taxonomy-and-capability-matrix.md
+    └── 10-industry-landscape-domain-workflows-and-mcp-decoupling.md
 ```
 
 *(Workspace `crates/` akan diinisialisasi setelah hasil riset Fase 0 memvalidasi kontrak trait `FrameSource` dan `InputSink` di host baseline.)*

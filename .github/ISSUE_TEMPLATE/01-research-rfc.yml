@@ -20,6 +20,7 @@ body:
         - "07 — Transport, Deployment & Security"
         - "08 — Cross-Platform PAL, Auto-Probe & Redox OS"
         - "09 — OS/Display Taxonomy & Capability Matrix"
+        - "10 — Engine vs MCP Decoupling & Industry/Domain Study"
         - "Lintas Layer / Lainnya"
     validations:
       required: true

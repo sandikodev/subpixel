@@ -136,4 +136,5 @@ Jika Anda baru bergabung atau ingin meneliti bagian spesifik:
 6. Baca [07-transport-deployment-and-security.md](./07-transport-deployment-and-security.md) untuk transport MCP (`stdio` / *Streamable HTTP*), pola deployment, dan pengamanan sistem.
 7. Baca [08-cross-platform-hal-and-redox.md](./08-cross-platform-hal-and-redox.md) untuk arsitektur lintas OS (Windows, macOS, Linux/BSD multi-DE/WM, **Redox OS**), *runtime auto-probe*, dan *graceful degradation*.
 8. Baca [09-os-display-taxonomy-and-capability-matrix.md](./09-os-display-taxonomy-and-capability-matrix.md) untuk peta kata kunci & taksonomi lengkap dari level kernel/seat hingga compositor/accessibility.
-9. Lihat [05-rust-crate-stack-and-research-roadmap.md](./05-rust-crate-stack-and-research-roadmap.md) untuk workspace Rust dan roadmap eksperimen PoC.
+9. Baca [10-industry-landscape-domain-workflows-and-mcp-decoupling.md](./10-industry-landscape-domain-workflows-and-mcp-decoupling.md) untuk kajian posisi engine vs MCP socket, perbandingan dengan Claude/OpenAI/Manus/Antigravity, serta skenario **marketing & marketplace**.
+10. Lihat [05-rust-crate-stack-and-research-roadmap.md](./05-rust-crate-stack-and-research-roadmap.md) untuk workspace Rust dan roadmap eksperimen PoC.
