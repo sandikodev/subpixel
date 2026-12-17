@@ -1,10 +1,12 @@
 # 01 — Layer Grafis & Akuisisi Byte Layar (Zero-Screenshot)
 
-Dokumen ini membedah lapisan-lapisan di bawah layar pada stack Linux/Wayland/Intel untuk menjawab pertanyaan utama: **bagaimana membaca byte tampilan layar secara langsung, deterministik, dan berlatensi rendah tanpa menghasilkan screenshot PNG/JPEG untuk VLM?**
+Dokumen ini membedah lapisan-lapisan di bawah layar untuk menjawab pertanyaan utama: **bagaimana membaca byte tampilan layar secara langsung, deterministik, dan berlatensi rendah tanpa menghasilkan screenshot PNG/JPEG untuk VLM?**
+
+> **Catatan Arsitektur Lintas OS:** Di dalam `subpixel-mcp`, seluruh mekanisme akuisisi di bawah ini dibungkus di balik trait universal **`FrameSource`** (lihat [08-cross-platform-hal-and-redox.md](./08-cross-platform-hal-and-redox.md)). Di bawah ini dibahas implementasi mendalam pada stack Linux (`Wayland` / `PipeWire` / `DRM`) sebagai studi referensi awal, sementara trait yang sama langsung memetakan ke **DXGI Desktop Duplication** (`GetFrameDirtyRects`) di Windows, **ScreenCaptureKit** (`IOSurface`) di macOS, **XShm + XDamage** di X11, serta **scheme `display:` / `orbital:`** di **Redox OS**. Bagian **Pipeline Pengolahan Byte (§4)** bersifat **100% OS-agnostic**.
 
 ---
 
-## 1. Peta Lapisan Grafis dari Aplikasi hingga Monitor
+## 1. Peta Lapisan Grafis dari Aplikasi hingga Monitor (Studi Kasus Linux/Wayland)
 
 ```text
 ┌─────────────────────────────────────────────────────────────────────────┐

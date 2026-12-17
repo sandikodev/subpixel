@@ -74,9 +74,7 @@ Dari perspektif pengguna akhir—baik yang menjalankan MCP ini secara lokal di a
 
 ### 3.1 Mengendalikan Aplikasi Non-Browser & Canvas yang Tak Tersentuh Playwright
 Alat otomasi web seperti Playwright atau Puppeteer hanya bekerja di dalam DOM browser. `subpixel-mcp` bekerja di level compositor dan buffer grafis OS, sehingga mampu mengoperasikan:
-- Terminal & TUI (*Terminal User Interface*) seperti `kitty`, `foot`, `helix`, `tmux`, atau `lazygit`.
-- Aplikasi native GTK/Qt, Electron/Tauri, maupun window custom.
-- Area **tanpa semantic tree sama sekali** seperti `<canvas>`, video player, tampilan *mirroring* Android (`scrcpy`), atau jendela emulator/VM (`winemu`), karena cabang **byte-level segmentation + JEPA patch** tetap memetakan struktur visualnya langsung dari buffer mentah.
+- **Aplikasi native OS mana pun & area tanpa semantic tree:** Terminal (`kitty`, `foot`), TUI (`helix`, `tmux`), aplikasi Win32/GTK/Qt/macOS/Orbital (Redox OS), hingga area **tanpa semantic tree sama sekali** seperti `<canvas>`, video player, *mirroring* Android (`scrcpy`), atau jendela emulator/VM (`winemu`), karena cabang **byte-level segmentation + JEPA patch** tetap memetakan struktur visualnya langsung dari buffer mentah.
 
 ### 3.2 Memakai Browser Asli Pengguna (Dengan Sesi, Cookie, & Proxy Aktif)
 Banyak alur kerja nyata gagal di *headless browser* karena butuh login SSO, ekstensi, VPN lokal, atau domain internal (`.test` / `.remote`). Dengan `subpixel-mcp`, agen bekerja langsung pada browser utama yang sedang Anda buka—membaca struktur UI lewat `AT-SPI2` + validasi byte layar, lalu mengklik secara deterministik tanpa perlu membajak atau mereset profil browser.
@@ -121,7 +119,9 @@ Bahkan sebelum modul JEPA penuh dilatih, **layer 1 (byte-delta) + layer 2 (hybri
 - **USSG (*Unified Screen Scene Graph*):** Struktur graf terpadu buatan `subpixel-mcp` yang menggabungkan metadata compositor, AT-SPI2, dan segmentasi byte buffer.
 - **JEPA (*Joint-Embedding Predictive Architecture*):** Arsitektur AI non-generatif yang memprediksi representasi abstrak keadaan masa depan di *latent space* tanpa merekonstruksi pixel.
 - **MCP (*Model Context Protocol*):** Protokol terbuka berbasis JSON-RPC 2.0 agar agen AI dapat memanggil tool, membaca resource, dan berinteraksi dengan sistem eksternal secara terstandar.
-- **`uinput` / `virtual-pointer`:** Antarmuka injeksi input sintetis di Linux (level kernel via `/dev/uinput` atau level compositor Wayland).
+- **`uinput` / `virtual-pointer` / `SendInput` / `CGEvent` / `inputd`:** Antarmuka injeksi input sintetis per platform di balik trait `InputSink`.
+- **PAL (*Platform Abstraction Layer*):** Lapisan tipis 4 trait (`FrameSource`, `WindowTreeSource`, `SemanticTreeSource`, `InputSink`) yang memisahkan inti Rust OS-agnostic (`subpixel-core`) dari adapter Linux, Windows, macOS, dan **Redox OS** dengan *runtime auto-probe* dan *graceful degradation*.
+- **Orbital (`orbital:` / `display:`):** Kompositor & display server native **Redox OS** yang ditulis 100% dalam Rust dan berkomunikasi lewat *URL schemes* (bersama `inputd` untuk multiplexer input).
 
 ---
 
@@ -134,4 +134,5 @@ Jika Anda baru bergabung atau ingin meneliti bagian spesifik:
 4. Baca [03-jepa-decision-architecture.md](./03-jepa-decision-architecture.md) untuk desain arsitektur JEPA.
 5. Baca [04-deterministic-input-and-mcp-spec.md](./04-deterministic-input-and-mcp-spec.md) untuk spesifikasi tool MCP dan injeksi input.
 6. Baca [07-transport-deployment-and-security.md](./07-transport-deployment-and-security.md) untuk transport MCP (`stdio` / *Streamable HTTP*), pola deployment, dan pengamanan sistem.
-7. Lihat [05-rust-crate-stack-and-research-roadmap.md](./05-rust-crate-stack-and-research-roadmap.md) untuk stack Rust dan eksperimen PoC.
+7. Baca [08-cross-platform-hal-and-redox.md](./08-cross-platform-hal-and-redox.md) untuk arsitektur lintas OS (Windows, macOS, Linux multi-DE/WM, **Redox OS**), *runtime auto-probe*, dan *graceful degradation*.
+8. Lihat [05-rust-crate-stack-and-research-roadmap.md](./05-rust-crate-stack-and-research-roadmap.md) untuk workspace Rust dan roadmap eksperimen PoC.

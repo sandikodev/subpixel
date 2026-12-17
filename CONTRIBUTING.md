@@ -19,10 +19,10 @@ Proyek ini masih berada di tahap **riset arsitektur & eksplorasi sistem (Fase 0)
 
 ## Apa yang Sedang Paling Dibutuhkan?
 
-1. **Validasi Protokol Lintas Compositor:** Menguji ketersediaan protokol `wlroots` (`screencopy`, `export-dmabuf`, `virtual-pointer`, `virtual-keyboard`) dan `ext-image-copy-capture-v1` di berbagai compositor Wayland.
-2. **Benchmark Linearisasi DMA-BUF & GPU Tiling:** Data nyata performa `wl_shm` `copy_with_damage` vs detiling via Vulkan/GBM pada GPU Intel, AMD, dan NVIDIA.
-3. **Observasi AT-SPI2 Dunia Nyata:** Pemetaan quirk koordinat & *lazy accessibility init* pada Chrome, Firefox, Electron, Tauri, dan Qt/GTK di Wayland.
-4. **Riset UI-JEPA:** Desain representasi *dual-branch encoder*, skema *dataset transition logging* yang aman privasi, dan evaluasi model ringan (ONNX INT8 / Candle / Burn).
+1. **Arsitektur Backend PAL Lintas OS:** Kontribusi desain & PoC untuk adapter **Linux** (`ext-image-copy-capture`, `PipeWire`, `X11`), **Windows** (`DXGI Desktop Duplication` + `IUIAutomation` + `SendInput`), **macOS** (`ScreenCaptureKit` + `AXUIElement`), dan **Redox OS** (`Orbital` / `display:` / `inputd` schemes).
+2. **Validasi Protokol & Runtime Auto-Probe:** Menguji deteksi otomatis kemampuan compositor/OS tanpa konfigurasi manual dari pengguna, serta *graceful degradation* saat layer aksesibilitas/WM tidak ada.
+3. **Benchmark Linearisasi Byte & GPU Tiling:** Data nyata performa `copy_with_damage` / `DXGI GetFrameDirtyRects` / linear framebuffer vs detiling GPU.
+4. **Riset UI-JEPA:** Desain representasi *dual-branch encoder*, skema *dataset transition logging* yang aman privasi, dan evaluasi model ringan (ONNX INT8 / pure-Rust `candle`/`burn`).
 5. **Keamanan Transport & Host Guardrails:** Masukan *threat modeling* untuk eksekusi input deterministik dan isolasi transport MCP jarak jauh yang aman.
 
 ---

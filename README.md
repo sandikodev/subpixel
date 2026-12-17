@@ -11,7 +11,7 @@
 **Zero-Screenshot, Byte-First, Hybrid-Semantic & JEPA-Driven *Computer Use* MCP Server (Rust)**
 
 [![Phase](https://img.shields.io/badge/Stage-Research_%26_Architecture_(Phase_0)-f59e0b?style=for-the-badge)](./docs/05-rust-crate-stack-and-research-roadmap.md)
-[![Language](https://img.shields.io/badge/Target_Stack-Rust_%7C_Wayland_%7C_JEPA-ea580c?style=for-the-badge)](./docs/05-rust-crate-stack-and-research-roadmap.md)
+[![Language](https://img.shields.io/badge/Target_Stack-Rust_%7C_Linux_%7C_Windows_%7C_macOS_%7C_Redox_OS-ea580c?style=for-the-badge)](./docs/08-cross-platform-hal-and-redox.md)
 [![Protocol](https://img.shields.io/badge/Protocol-MCP_(stdio_%2F_Streamable_HTTP)-14b8a6?style=for-the-badge)](./docs/04-deterministic-input-and-mcp-spec.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6366f1?style=for-the-badge)](./LICENSE)
 
@@ -33,10 +33,10 @@ Hampir semua sistem *computer use* hari ini memakai cara yang sama: ambil **scre
   <sub><em>Kiri: agen kelelahan mengunyah tumpukan screenshot statis. Kanan: agen membaca graf struktur UI, byte-delta subpixel, dan prediksi transisi state secara langsung.</em></sub>
 </div>
 
-1. **Akuisisi Byte Layar Zero-Copy:** Membaca buffer mentah langsung dari compositor/GPU (`DMA-BUF`, `wlroots` `screencopy` `copy_with_damage`, `PipeWire`, serta inspeksi `DRM/KMS`) untuk memetakan *damage region* dan struktur visual langsung dari byte buffer—tanpa encode PNG/JPEG.
-2. **Hybrid Structural Grounding:** Menggabungkan segmentasi byte-buffer dengan metadata deterministik dari **Sway/wlroots IPC tree**, **Wayland surface/layer-shell geometry**, dan **AT-SPI2 accessibility tree** menjadi **Unified Screen Scene Graph (USSG)**.
+1. **Akuisisi Byte Layar Zero-Copy (`FrameSource`):** Membaca buffer mentah langsung dari compositor/GPU (`Wayland screencopy`/`DMA-BUF`/`PipeWire`, `X11 XShm`, **Windows DXGI Desktop Duplication**, **macOS ScreenCaptureKit**, atau **Redox OS `display:`/`orbital:`**) untuk memetakan *damage region* dan struktur visual langsung dari byte buffer—tanpa encode PNG/JPEG.
+2. **Hybrid Structural Grounding (`WindowTreeSource` + `SemanticTreeSource`):** Menggabungkan segmentasi byte-buffer dengan metadata struktural opsional (`swayipc`/`foreign-toplevel`/`EWMH`/`Win32`/`CGWindow`/`Orbital` + `AT-SPI2`/`IUIAutomation`/`AXUIElement`) menjadi **Unified Screen Scene Graph (USSG)**—dengan ***Graceful Degradation*** jika DE/WM atau OS tidak menyediakan metadata aksesibilitas.
 3. **JEPA / V-JEPA Decision Framework:** Mengolah representasi state terstruktur + *raw byte patch* ke dalam ruang laten (*latent space*) menggunakan **Joint-Embedding Predictive Architecture (JEPA)**—memprediksi dampak aksi pada state berikutnya tanpa merekonstruksi pixel.
-4. **Injeksi Input Deterministik:** Mengirimkan event pointer dan keyboard melalui protokol Wayland (`zwlr_virtual_pointer_manager_v1`, `zwp_virtual_keyboard_manager_v1`) maupun `/dev/uinput` (`evdev`) dengan verifikasi delta pasca-aksi dalam hitungan milidetik.
+4. **Injeksi Input Deterministik (`InputSink`):** Mengirimkan event pointer dan keyboard lintas OS (`virtual-pointer`/`libei`/`uinput`/`XTest` di Linux, `SendInput` di Windows, `CGEventPost` di macOS, `inputd` di Redox OS) dengan verifikasi delta pasca-aksi dalam hitungan milidetik.
 
 ---
 
@@ -66,9 +66,27 @@ Dirancang sebagai server MCP mandiri yang dapat dipakai langsung dari agen CLI/I
 
 ---
 
-## Target Lingkungan Referensi (`enigma`)
+## Arsitektur Lintas Platform & *Zero-Config Discovery*
 
-Seluruh desain riset ini di-*grounding* pada workstation nyata berdaya rendah sebagai baseline agar arsitekturnya terbukti ringan:
+`subpixel-mcp` **tidak mengikatkan intinya ke satu OS atau WM tertentu** dan **tidak memaksa user menulis konfigurasi deklaratif stack host secara manual**. Sekitar ~80% kode inti (`subpixel-core`: *tile delta*, segmentasi byte, USSG, JEPA, dan MCP server) adalah **100% pure Rust OS-agnostic** tanpa C FFI wajib—sehingga kompatibel penuh hingga target native Rust seperti **Redox OS**.
+
+Saat startup, *runtime capability probe* mendeteksi backend yang tersedia dan menerapkan *graceful degradation* otomatis:
+
+| Platform / Stack | `FrameSource` | `WindowTreeSource` *(Opsional)* | `SemanticTreeSource` *(Opsional)* | `InputSink` |
+|---|---|---|---|---|
+| **Linux (Wayland `wlroots`)** | `ext-image-copy-capture` / `wlr-screencopy` / `export-dmabuf` | `ext-foreign-toplevel` / `swayipc` | `AT-SPI2` (`zbus`) | `wlr-virtual-pointer` / `virtual-keyboard` |
+| **Linux (GNOME / KDE / X11)** | `PipeWire` + Portal / `XShm` + `XDamage` | Portal / `EWMH` | `AT-SPI2` (`zbus`) | `libei` / `RemoteDesktop` / `/dev/uinput` / `XTest` |
+| **Windows (10/11)** | **DXGI Desktop Duplication** (`GetFrameDirtyRects`) | Win32 `EnumWindows` + `DwmGetWindowAttribute` | **UI Automation** (`IUIAutomation`) | Win32 **`SendInput`** |
+| **macOS** | **ScreenCaptureKit** (`IOSurface`) | `CGWindowListCopyWindowInfo` | **`AXUIElement`** | **`CGEventPost`** |
+| **Redox OS** *(Native Rust)* | Scheme **`display:` / `orbital:`** (`vesad`, `virtio-gpud`) | Handle window **Orbital** | Fallback murni Byte + JEPA *(atau scheme inspeksi)* | Daemon **`inputd`** / **Orbital** scheme |
+
+> Selengkapnya di **[08 — Cross-Platform PAL, Zero-Config Discovery & Redox OS](./docs/08-cross-platform-hal-and-redox.md)**.
+
+---
+
+## Target Lingkungan Referensi Awal (`enigma`)
+
+Untuk eksperimen PoC Fase 0–2 sebelum ekspansi backend lintas OS, riset awal diukur pada workstation Linux berdaya rendah sebagai baseline performa:
 
 - **OS / Kernel:** Arch Linux (`7.2.9-zen1-1-zen`), Wayland
 - **Compositor:** SwayFX `0.5.3` (`wlroots-0.19`)
@@ -86,19 +104,20 @@ Seluruh desain riset ini di-*grounding* pada workstation nyata berdaya rendah se
 | [02-hybrid-structural-grounding.md](./docs/02-hybrid-structural-grounding.md) | Fusi Sway IPC tree, Wayland foreign-toplevel/layer-shell, AT-SPI2 D-Bus tree, rekonsiliasi DPI/koordinat, dan skema Unified Screen Scene Graph (USSG) |
 | [03-jepa-decision-architecture.md](./docs/03-jepa-decision-architecture.md) | Desain arsitektur JEPA / V-JEPA untuk UI state transition, dual-encoder (structural + raw byte patch), energy-based action scoring, dan strategi compute di hardware terbatas |
 | [04-deterministic-input-and-mcp-spec.md](./docs/04-deterministic-input-and-mcp-spec.md) | Injeksi input (`virtual-pointer`/`virtual-keyboard` vs `/dev/uinput`), spesifikasi tools/resources MCP, loop verifikasi pasca-aksi, dan guardrails keamanan |
-| [05-rust-crate-stack-and-research-roadmap.md](./docs/05-rust-crate-stack-and-research-roadmap.md) | Stack crate Rust, integrasi C FFI (`gbm`/`pipewire`/`drm`), pertanyaan riset terbuka, dan roadmap eksperimen PoC (Fase 0–4) |
+| [05-rust-crate-stack-and-research-roadmap.md](./docs/05-rust-crate-stack-and-research-roadmap.md) | Cargo Workspace (`subpixel-core`, `subpixel-mcp`, `subpixel-backend-*`), stack crate Rust lintas OS, dan roadmap eksperimen PoC (Fase 0–4) |
 
-### Sosialisasi, Edukasi & Integrasi Ekosistem
+### Sosialisasi, Edukasi & Arsitektur Lintas OS
 | Dokumen | Fokus Bahasan |
 |---|---|
 | [06-use-cases-and-community-primer.md](./docs/06-use-cases-and-community-primer.md) | Literatur pengantar untuk komunitas: kritik pendekatan Screenshot+VLM, intuisi *Byte-First + Hybrid + JEPA*, skenario nyata, dan glosarium |
 | [07-transport-deployment-and-security.md](./docs/07-transport-deployment-and-security.md) | Transport native MCP (`stdio` & *Streamable HTTP*/*SSE* via `rmcp`), opsi bridge eksternal, *threat model*, dan guardrails keamanan host |
+| [08-cross-platform-hal-and-redox.md](./docs/08-cross-platform-hal-and-redox.md) | Desain **Platform Abstraction Layer (PAL)**, *zero-config runtime probe*, *graceful degradation* lintas DE/WM/Windows/macOS, dan kesiapan target native Rust **Redox OS** |
 
 ---
 
 ## Ikut Berdiskusi & Berkontribusi
 
-Proyek ini **terbuka untuk siapa saja**—baik Anda peneliti JEPA/ML, kontributor Rust/Wayland/`wlroots`, praktisi aksesibilitas AT-SPI2, maupun pengguna agen AI yang ingin mendiskusikan *computer use* generasi berikutnya!
+Proyek ini **terbuka untuk siapa saja**—baik Anda peneliti JEPA/ML, pengembang backend **Linux (Wayland/X11)**, **Windows (DXGI/UIA)**, **macOS (ScreenCaptureKit/AX)**, **Redox OS (Orbital/Schemes)**, maupun pengguna agen AI yang ingin mendiskusikan *computer use* generasi berikutnya!
 
 - 💬 **Tanya jawab, ide liar, & diskusi konsep:** [GitHub Discussions](https://github.com/sandikodev/subpixel-mcp/discussions)
 - 🔬 **Ajukan proposal riset / RFC:** Gunakan template *Research Proposal* di tab **Issues**

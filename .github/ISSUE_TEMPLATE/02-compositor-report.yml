@@ -1,13 +1,13 @@
-name: 🖥️ Compositor & Hardware Compatibility Report
-description: Laporkan hasil pengujian protokol Wayland, DMA-BUF, AT-SPI2, atau benchmark di perangkat Anda
+name: 🖥️ OS / Display Stack Compatibility Report
+description: Laporkan hasil pengujian frame capture, semantic tree, input sink, atau benchmark di OS/DE/WM Anda (Linux, Windows, macOS, Redox OS)
 title: "[Env Report]: "
 labels: ["hardware-matrix", "benchmark"]
 body:
   - type: input
     id: environment
     attributes:
-      label: OS, Kernel & Compositor
-      placeholder: "Contoh: Arch Linux 7.2 / SwayFX 0.5.3 (wlroots 0.19) / Hyprland 0.x"
+      label: OS, Kernel & Display Server / WM / DE
+      placeholder: "Contoh: Windows 11 (DXGI) / macOS 15 / Arch Wayland SwayFX / Ubuntu GNOME / Redox OS (Orbital)"
     validations:
       required: true
   - type: input

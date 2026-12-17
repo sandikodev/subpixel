@@ -1,36 +1,46 @@
-# 05 — Stack Crate Rust, Strategi Build & Roadmap Riset
+# 05 — Stack Crate Rust, Cargo Workspace & Roadmap Riset
 
-Dokumen ini memetakan implementasi konkret di **Rust** beserta langkah riset dan *Proof of Concept* (PoC) bertahap untuk membuktikan setiap hipotesis arsitektur di host target (`enigma`).
+Dokumen ini memetakan implementasi konkret di **Rust** beserta desain **Cargo Workspace lintas platform** (Linux, Windows, macOS, dan **Redox OS**) dan langkah *Proof of Concept* (PoC) bertahap.
 
 ---
 
-## 1. Stack Crate Rust yang Direkomendasikan
+## 1. Desain Cargo Workspace & Stack Crate Rust
+
+Agar inti proyek tidak terkunci pada satu OS atau C library, repositori dipisahkan menjadi workspace crate yang tegas:
+
+- **`subpixel-core`** *(100% Pure Rust, nol C FFI, kompatibel Linux/Windows/macOS/**Redox OS**)*:
+  - Definisi 4 trait PAL (`FrameSource`, `WindowTreeSource`, `SemanticTreeSource`, `InputSink`), tipe `LinearFrameSlice`, `ByteFrameDelta`, USSG, segmentasi edge/kontras, `blake3`/`xxhash-rust`, dan antarmuka JEPA.
+- **`subpixel-mcp`** *(Lintas OS)*:
+  - `rmcp` (official Rust MCP SDK: `stdio` & *Streamable HTTP*), `tokio`, `serde`/`serde_json`, *runtime capability probe*, guardrails, dan audit logger.
+- **`subpixel-backend-linux`** *(Wayland `wlroots` + `PipeWire` + `X11` + `AT-SPI2`)*
+- **`subpixel-backend-windows`** *(`windows-rs`: `DXGI Desktop Duplication` + `IUIAutomation` + Win32 `SendInput`)*
+- **`subpixel-backend-macos`** *(`ScreenCaptureKit` + `AXUIElement` + `CGEventPost`)*
+- **`subpixel-backend-redox`** *(Native Rust Redox schemes: `display:` / `orbital:` / `inputd`)*
 
 ### 1.1 MCP Server & Async Runtime
 - `rmcp` (official Rust MCP SDK) — transport `stdio` & Streamable HTTP, schema macro untuk tool/resource.
-- `tokio` — async runtime untuk event loop Wayland, D-Bus, PipeWire callback, dan timer verifikasi.
+- `tokio` — async runtime untuk event loop compositor, D-Bus, PipeWire callback, dan timer verifikasi.
 - `serde` / `serde_json` — serialisasi USSG dan payload MCP.
 
-### 1.2 Layer Grafis & Zero-Copy Buffer
-- `wayland-client` + `wayland-protocols` + `wayland-protocols-wlr` — klien Wayland murni untuk:
-  - `zwlr_screencopy_manager_v1` / `ext-image-copy-capture-v1`
-  - `zwlr_export_dmabuf_manager_v1`
-  - `zwlr_foreign_toplevel_manager_v1` / `ext-foreign-toplevel-list-v1`
-  - `zwlr_virtual_pointer_manager_v1` & `zwp_virtual_keyboard_manager_v1`
-- `pipewire` (`pipewire-rs`) + `libspa` — opsi stream PipeWire + `xdg-desktop-portal-wlr` via `ashpd` (XDG Portal Rust wrapper).
-- `drm` + `gbm` (opsional / fallback) — interaksi langsung `/dev/dri/card1` atau `/dev/dri/renderD128` jika menguji detiling atau framebuffer GPU.
-- `ash` (Vulkan bindings, opsional Fase 2) — jika detiling DMA-BUF + tile hashing dipindahkan ke compute shader Intel UHD 600.
-- `memmap2` + `blake3` / `xxhash-rust` — pemetaan buffer `wl_shm` / linear DMA-BUF dan hashing tile cepat.
+### 1.2 Backend Grafis & Zero-Copy Buffer (Per Platform)
+- **Linux (`subpixel-backend-linux`):**
+  - `wayland-client` + `wayland-protocols` + `wayland-protocols-wlr` (`zwlr_screencopy_manager_v1`, `ext-image-copy-capture-v1`, `zwlr_export_dmabuf_manager_v1`, `ext-foreign-toplevel-list-v1`, `zwlr_virtual_pointer_manager_v1`, `zwp_virtual_keyboard_manager_v1`).
+  - `pipewire` (`pipewire-rs`) + `ashpd` (portal fallback untuk GNOME/KDE).
+  - `x11rb` (fallback X11 `XShm`/`XDamage`/`EWMH`/`XTest`).
+  - `drm` + `gbm` / `ash` (opsional GPU detiling).
+- **Windows (`subpixel-backend-windows`):** `windows` (`windows-rs`) untuk `DXGI` (`IDXGIOutputDuplication`), `Win32::Graphics::Dwm`, dan `IUIAutomation`.
+- **macOS (`subpixel-backend-macos`):** `screencapturekit` / `core-graphics` / `accessibility-sys`.
+- **Redox OS (`subpixel-backend-redox`):** Akses *scheme* langsung (`redox_syscall` / `std::fs::File` ke `display:`/`orbital:` & `inputd`) tanpa C FFI.
+- **Core Hashing & Memory (`subpixel-core`):** `memmap2` (target POSIX/Windows), `blake3` / `xxhash-rust`.
 
-### 1.3 Layer Struktural & Input
-- `swayipc-async` (atau `swayipc`) — query tree, output, workspace, dan event subscribe window/focus dari SwayFX.
+### 1.3 Layer Struktural & Input (Linux Backend)
+- `swayipc-async` (opsional untuk Sway) & protokol standar `ext-foreign-toplevel-list-v1`.
 - `zbus` + `atspi` — klien D-Bus asinkron untuk pohon aksesibilitas AT-SPI2.
-- `evdev` — wrapper `/dev/uinput` untuk fallback input kernel-level.
-- `xkbcommon` — pembuatan keymap XKB untuk `virtual-keyboard`.
+- `evdev` + `xkbcommon` — input fallback `/dev/uinput` & keymap XKB.
 
 ### 1.4 Layer JEPA / ML Runtime
-- `ort` (ONNX Runtime bindings) — paling matang untuk menjalankan encoder/predictor ringan (INT8 / CPU / OpenVINO) dengan footprint minimal.
-- `candle-core` / `burn` — alternatif pure-Rust bila ingin training eksperimental atau inference tanpa ketergantungan C++ `onnxruntime`.
+- `ort` (ONNX Runtime bindings) — paling matang untuk menjalankan encoder/predictor ringan (INT8 / CPU / GPU) di Linux/Windows/macOS.
+- `candle-core` / `burn` — alternatif **pure Rust** tanpa dependensi C++, sangat penting untuk portabilitas penuh termasuk target **Redox OS** dan edge device.
 
 ---
 
@@ -66,32 +76,42 @@ Sebelum menulis MCP server penuh, riset dibagi menjadi **5 fase terukur** di man
   2. Uji loop tertutup: kirim klik ke tombol uji → tunggu event damage di region tombol → konfirmasi perubahan byte/state.
   3. Ukur *end-to-end action verification latency* (target: `< 100 ms` untuk UI responsif lokal).
 
-### Fase 3 — MCP Server v0.1 (Baseline Tanpa ML)
+### Fase 3 — MCP Server v0.1 & Portabilitas PAL (Baseline Tanpa ML)
 - **Eksperimen:**
-  1. Bungkus Fase 1 + Fase 2 ke dalam `rmcp` server (`stdio`).
-  2. Uji hubungkan ke salah satu agen lokal (`opencode` / `agy`) untuk menyelesaikan tugas desktop nyata (mis. navigasi browser, isi form, kontrol terminal) menggunakan **hanya USSG + Byte Delta (0 screenshot)**.
-  3. Rekam seluruh pasangan transisi `(USSG_t + byte_patches_t, action_t, USSG_{t+1} + byte_patches_{t+1})` sebagai dataset awal JEPA.
+  1. Bungkus Fase 1 + Fase 2 ke dalam `rmcp` server (`stdio` + opsi `Streamable HTTP`) dengan **PAL traits** terisolasi di `subpixel-core`.
+  2. Validasi *runtime auto-probe* dan *graceful degradation* (uji mematikan `AT-SPI2` atau memakai WM tanpa `swayipc`) serta uji hubungkan ke agen lokal (`opencode` / `agy`) untuk tugas desktop nyata (0 screenshot).
+  3. Rekam pasangan transisi `(USSG_t + byte_patches_t, action_t, USSG_{t+1} + byte_patches_{t+1})` sebagai dataset awal JEPA.
 
-### Fase 4 — Integrasi JEPA Encoder & Predictor
+### Fase 4 — Integrasi JEPA & Ekspansi Backend Komunitas (Windows / macOS / PipeWire / Redox OS)
 - **Eksperimen:**
-  1. Desain arsitektur **UI-JEPA** (Dual-Branch Encoder + Action-Conditioned Predictor).
-  2. Latih pada dataset transisi Fase 3 (offload training di GPU server jika tersedia) untuk memprediksi $\hat{s}_{t+1}$ dari $(s_t, a_t)$.
-  3. Evaluasi di `enigma` (via `ort` INT8 atau worker terpisah): apakah JEPA mampu mendeteksi *misclick / no-op / unexpected popup* dan memberi peringkat kandidat aksi lebih akurat dibanding heuristik statis?
+  1. Desain & latih **UI-JEPA** (Dual-Branch Encoder + Action-Conditioned Predictor) dari dataset transisi Fase 3; evaluasi via `ort` INT8 atau `candle` pure-Rust.
+  2. Uji kompilasi lintas-target `subpixel-core` ke `x86_64-pc-windows-msvc`, `aarch64-apple-darwin`, dan `x86_64-unknown-redox`.
+  3. Implementasikan backend komunitas: `PipeWire + X11` (Linux universal), `DXGI + UIAutomation + SendInput` (Windows), `ScreenCaptureKit + AXUIElement` (macOS), serta PoC scheme **`display:` / `orbital:` / `inputd`** di **Redox OS**.
 
 ---
 
-## 4. Ringkasan Struktur Modul Kode yang Direncanakan
+## 4. Ringkasan Struktur Workspace yang Direncanakan
 
 ```text
 subpixel-mcp/
-├── Cargo.toml                  # Workspace / crate config (setelah masuk fase implementasi)
+├── Cargo.toml                            # Cargo Workspace root
 ├── README.md
+├── crates/
+│   ├── subpixel-core/                    # Pure Rust: PAL traits, byte-delta, USSG, JEPA iface
+│   ├── subpixel-mcp/                     # MCP server (rmcp), runtime probe, guardrails
+│   ├── subpixel-backend-linux/           # Wayland (wlroots/PipeWire) + X11 + AT-SPI2
+│   ├── subpixel-backend-windows/         # DXGI Desktop Duplication + IUIAutomation + SendInput
+│   ├── subpixel-backend-macos/           # ScreenCaptureKit + AXUIElement + CGEventPost
+│   └── subpixel-backend-redox/           # Native Redox OS schemes (Orbital / display: / inputd)
 └── docs/
     ├── 01-graphics-and-buffer-layer.md
     ├── 02-hybrid-structural-grounding.md
     ├── 03-jepa-decision-architecture.md
     ├── 04-deterministic-input-and-mcp-spec.md
-    └── 05-rust-crate-stack-and-research-roadmap.md
+    ├── 05-rust-crate-stack-and-research-roadmap.md
+    ├── 06-use-cases-and-community-primer.md
+    ├── 07-transport-deployment-and-security.md
+    └── 08-cross-platform-hal-and-redox.md
 ```
 
-*(Struktur crate `src/` seperti `capture/`, `grounding/`, `jepa/`, `input/`, `mcp/` akan dibuat setelah hasil riset Fase 0 mengonfirmasi protokol compositor dan jalur linearisasi byte paling optimal.)*
+*(Workspace `crates/` akan diinisialisasi setelah hasil riset Fase 0 memvalidasi kontrak trait `FrameSource` dan `InputSink` di host baseline.)*

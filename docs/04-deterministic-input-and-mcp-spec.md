@@ -1,10 +1,21 @@
 # 04 — Injeksi Input Deterministik & Spesifikasi Protokol MCP
 
-Agar siklus *observe → structure → predict → act → verify* tertutup sempurna, aksi dari agent harus dieksekusi di layer input bawah-layar dengan akurasi sub-pixel/logical-pixel yang identik dengan peta koordinat Dokumen 02.
+Agar siklus *observe → structure → predict → act → verify* tertutup sempurna, aksi dari agent harus dieksekusi di layer input bawah-layar melalui trait lintas-platform **`InputSink`** dengan akurasi sub-pixel/logical-pixel yang identik dengan peta koordinat Dokumen 02.
 
 ---
 
-## 1. Perbandingan Jalur Injeksi Input di Linux/Wayland
+## 1. Jalur Injeksi Input Lintas OS (`InputSink` Trait)
+
+| Target Platform | Implementasi `InputSink` |
+|---|---|
+| **Linux (Wayland `wlroots`)** | `zwlr_virtual_pointer_manager_v1` + `zwp_virtual_keyboard_manager_v1` |
+| **Linux (Wayland GNOME/KDE/Umum)** | `libei` / `org.freedesktop.portal.RemoteDesktop` / fallback `/dev/uinput` |
+| **Linux (X11)** | `XTest` extension (`XTestFakeMotionEvent`, `XTestFakeKeyEvent`) |
+| **Windows (10/11)** | Win32 `SendInput` (terkalibrasi DPI & koordinat virtual desktop) |
+| **macOS** | CoreGraphics `CGEventPost` |
+| **Redox OS** | Event injection ke multiplexer **`inputd`** / scheme **`orbital:`** |
+
+### Detail Implementasi Jalur Linux/Wayland (Referensi Awal)
 
 ### 1.1 Jalur A — Wayland Compositor Virtual Input (Prioritas Utama di SwayFX)
 Menggunakan dua protokol `wlroots`:

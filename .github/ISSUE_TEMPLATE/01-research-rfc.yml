@@ -18,6 +18,7 @@ body:
         - "04 — Deterministic Input & MCP Spec"
         - "05 — Rust Stack & Build/Benchmark"
         - "07 — Transport, Deployment & Security"
+        - "08 — Cross-Platform PAL, Auto-Probe & Redox OS"
         - "Lintas Layer / Lainnya"
     validations:
       required: true

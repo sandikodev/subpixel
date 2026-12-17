@@ -1,12 +1,19 @@
 # 02 — Hybrid Structural Grounding & Unified Screen Scene Graph (USSG)
 
-Membaca byte layar saja tidak cukup jika OS dan compositor sebenarnya sudah memiliki **struktur pohon objek yang eksak**. Sebaliknya, mengandalkan metadata OS saja akan gagal pada aplikasi yang tidak mengekspos pohon aksesibilitas (misalnya terminal, game, `<canvas>`, PDF, atau custom toolkit).
+Membaca byte layar saja tidak cukup jika OS dan compositor sebenarnya sudah memiliki **struktur pohon objek yang eksak**. Sebaliknya, mengandalkan metadata OS saja akan gagal pada aplikasi atau OS yang tidak mengekspos pohon aksesibilitas (misalnya terminal, game, `<canvas>`, WM minimalis, atau **Redox OS**).
 
-Karena itu `subpixel-mcp` menggabungkan **tiga sumber metadata struktural** dengan **hasil segmentasi byte buffer** (Dokumen 01) ke dalam satu graph terpadu: **Unified Screen Scene Graph (USSG)**.
+Karena itu `subpixel-mcp` menggabungkan **sumber metadata struktural opsional** (`WindowTreeSource` + `SemanticTreeSource` di balik PAL) dengan **hasil segmentasi byte buffer wajib** (`FrameSource`, Dokumen 01) ke dalam satu graph terpadu: **Unified Screen Scene Graph (USSG)**—dengan jaminan ***Graceful Degradation*** bila salah satu layer struktural tidak tersedia.
 
 ---
 
-## 1. Sumber Metadata Struktural pada Stack Linux/SwayFX
+## 1. Sumber Metadata Struktural (PAL & Studi Kasus Referensi)
+
+| Trait PAL | Linux (`wlroots`/SwayFX) | Linux (Umum / X11) | Windows | macOS | Redox OS |
+|---|---|---|---|---|---|
+| `WindowTreeSource` *(opsional)* | `swayipc` / `ext-foreign-toplevel-list` | Portal / `EWMH` | `EnumWindows` + `DwmGetWindowAttribute` | `CGWindowListCopyWindowInfo` | Handle window `orbital:` |
+| `SemanticTreeSource` *(opsional)* | `AT-SPI2` (`zbus`) | `AT-SPI2` (`zbus`) | `IUIAutomation` (COM) | `AXUIElement` | Kosong (*fallback* ke Byte+JEPA) |
+
+Berikut detail implementasi pada stack referensi Linux/SwayFX:
 
 ### 1.1 Sumber A — Compositor Tree (`swayipc` / wlroots protocols)
 Melalui socket IPC Sway (`SWAYSOCK`) atau protokol Wayland (`ext-foreign-toplevel-list-v1`, `zwlr_foreign_toplevel_manager_v1`):
