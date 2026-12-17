@@ -34,7 +34,7 @@ Di `enigma`, `at-spi-bus-launcher` dan `at-spi2-registryd` sudah aktif. Melalui 
   - **Extents (`Component::get_extents`):** bounding box `(x, y, width, height)` dalam koordinat layar atau window.
   - **Actions (`Action` interface):** daftar aksi semantik bawaan (mis. `click`, `activate`, `toggle`) bila tersedia.
 
-> **Catatan Kritis AT-SPI2:** Tidak semua aplikasi mengisi AT-SPI2 dengan konsisten. Misalnya Chrome/Electron kadang mengaktifkan mode a11y penuh hanya setelah ada klien AT-SPI yang mendaftar (*accessibility lazy-init*), dan koordinat AT-SPI2 di Wayland XWayland vs native Wayland bisa memiliki offset atau skala DPI berbeda.
+> **Catatan Kritis AT-SPI2 & AccessKit:** Tidak semua aplikasi mengisi AT-SPI2 dengan konsisten. Misalnya Chrome/Electron kadang mengaktifkan mode a11y penuh hanya setelah ada klien AT-SPI yang mendaftar (*accessibility lazy-init*), dan koordinat AT-SPI2 di Wayland XWayland vs native Wayland bisa memiliki offset atau skala DPI berbeda. Di sisi lain, aplikasi UI modern berbasis Rust/GPU (`egui`, `Slint`, `Bevy`, `Xilem`) yang memakai **`AccessKit`** otomatis menjembatani pohon aksesibilitas mereka ke `AT-SPI2` (`accesskit_unix`), `IUIAutomation` (`accesskit_windows`), dan `NSAccessibility` (`accesskit_macos`), sehingga langsung terbaca oleh `SemanticTreeSource` tanpa dukungan khusus per toolkit.
 
 ### 1.3 Sumber C — Byte-Level Candidate Boxes (Dokumen 01)
 Untuk window atau region yang:

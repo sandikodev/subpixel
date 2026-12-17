@@ -134,5 +134,6 @@ Jika Anda baru bergabung atau ingin meneliti bagian spesifik:
 4. Baca [03-jepa-decision-architecture.md](./03-jepa-decision-architecture.md) untuk desain arsitektur JEPA.
 5. Baca [04-deterministic-input-and-mcp-spec.md](./04-deterministic-input-and-mcp-spec.md) untuk spesifikasi tool MCP dan injeksi input.
 6. Baca [07-transport-deployment-and-security.md](./07-transport-deployment-and-security.md) untuk transport MCP (`stdio` / *Streamable HTTP*), pola deployment, dan pengamanan sistem.
-7. Baca [08-cross-platform-hal-and-redox.md](./08-cross-platform-hal-and-redox.md) untuk arsitektur lintas OS (Windows, macOS, Linux multi-DE/WM, **Redox OS**), *runtime auto-probe*, dan *graceful degradation*.
-8. Lihat [05-rust-crate-stack-and-research-roadmap.md](./05-rust-crate-stack-and-research-roadmap.md) untuk workspace Rust dan roadmap eksperimen PoC.
+7. Baca [08-cross-platform-hal-and-redox.md](./08-cross-platform-hal-and-redox.md) untuk arsitektur lintas OS (Windows, macOS, Linux/BSD multi-DE/WM, **Redox OS**), *runtime auto-probe*, dan *graceful degradation*.
+8. Baca [09-os-display-taxonomy-and-capability-matrix.md](./09-os-display-taxonomy-and-capability-matrix.md) untuk peta kata kunci & taksonomi lengkap dari level kernel/seat hingga compositor/accessibility.
+9. Lihat [05-rust-crate-stack-and-research-roadmap.md](./05-rust-crate-stack-and-research-roadmap.md) untuk workspace Rust dan roadmap eksperimen PoC.

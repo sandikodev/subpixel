@@ -74,13 +74,13 @@ Saat startup, *runtime capability probe* mendeteksi backend yang tersedia dan me
 
 | Platform / Stack | `FrameSource` | `WindowTreeSource` *(Opsional)* | `SemanticTreeSource` *(Opsional)* | `InputSink` |
 |---|---|---|---|---|
-| **Linux (Wayland `wlroots`)** | `ext-image-copy-capture` / `wlr-screencopy` / `export-dmabuf` | `ext-foreign-toplevel` / `swayipc` | `AT-SPI2` (`zbus`) | `wlr-virtual-pointer` / `virtual-keyboard` |
-| **Linux (GNOME / KDE / X11)** | `PipeWire` + Portal / `XShm` + `XDamage` | Portal / `EWMH` | `AT-SPI2` (`zbus`) | `libei` / `RemoteDesktop` / `/dev/uinput` / `XTest` |
+| **Unix (Wayland Direct: `wlroots`/`Smithay`/`Aquamarine`)** | `ext-image-copy-capture-v1` / `wlr-screencopy` / `export-dmabuf` | `ext-foreign-toplevel` / `swayipc` | `AT-SPI2` (`zbus` / `AccessKit`) | `wlr-virtual-pointer` / `virtual-keyboard` |
+| **Unix (GNOME/KDE/X11 — Linux & BSD)** | `PipeWire` + Portal / `XShm` + `XDamage` | Portal / `EWMH` | `AT-SPI2` (`zbus`) | **`libei`/`reis`** (`RemoteDesktop`) / `/dev/uinput` / `XTest` |
 | **Windows (10/11)** | **DXGI Desktop Duplication** (`GetFrameDirtyRects`) | Win32 `EnumWindows` + `DwmGetWindowAttribute` | **UI Automation** (`IUIAutomation`) | Win32 **`SendInput`** |
 | **macOS** | **ScreenCaptureKit** (`IOSurface`) | `CGWindowListCopyWindowInfo` | **`AXUIElement`** | **`CGEventPost`** |
 | **Redox OS** *(Native Rust)* | Scheme **`display:` / `orbital:`** (`vesad`, `virtio-gpud`) | Handle window **Orbital** | Fallback murni Byte + JEPA *(atau scheme inspeksi)* | Daemon **`inputd`** / **Orbital** scheme |
 
-> Selengkapnya di **[08 — Cross-Platform PAL, Zero-Config Discovery & Redox OS](./docs/08-cross-platform-hal-and-redox.md)**.
+> Selengkapnya di **[08 — Cross-Platform PAL, Zero-Config Discovery & Redox OS](./docs/08-cross-platform-hal-and-redox.md)** dan **[09 — Taksonomi OS/Display & Peta Kata Kunci](./docs/09-os-display-taxonomy-and-capability-matrix.md)**.
 
 ---
 
@@ -112,6 +112,7 @@ Untuk eksperimen PoC Fase 0–2 sebelum ekspansi backend lintas OS, riset awal d
 | [06-use-cases-and-community-primer.md](./docs/06-use-cases-and-community-primer.md) | Literatur pengantar untuk komunitas: kritik pendekatan Screenshot+VLM, intuisi *Byte-First + Hybrid + JEPA*, skenario nyata, dan glosarium |
 | [07-transport-deployment-and-security.md](./docs/07-transport-deployment-and-security.md) | Transport native MCP (`stdio` & *Streamable HTTP*/*SSE* via `rmcp`), opsi bridge eksternal, *threat model*, dan guardrails keamanan host |
 | [08-cross-platform-hal-and-redox.md](./docs/08-cross-platform-hal-and-redox.md) | Desain **Platform Abstraction Layer (PAL)**, *zero-config runtime probe*, *graceful degradation* lintas DE/WM/Windows/macOS, dan kesiapan target native Rust **Redox OS** |
+| [09-os-display-taxonomy-and-capability-matrix.md](./docs/09-os-display-taxonomy-and-capability-matrix.md) | Taksonomi 7 lapis (Kernel/Seat/Init/DM/Display/DE/WM), peta kata kunci presisi (`libseat`, `libei`/`reis`, `AccessKit`, `wscons`, `Smithay`), status porting *BSD & Redox OS, dan pohon keputusan probe |
 
 ---
 

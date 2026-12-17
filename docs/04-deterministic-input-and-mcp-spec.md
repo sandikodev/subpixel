@@ -9,8 +9,8 @@ Agar siklus *observe → structure → predict → act → verify* tertutup semp
 | Target Platform | Implementasi `InputSink` |
 |---|---|
 | **Linux (Wayland `wlroots`)** | `zwlr_virtual_pointer_manager_v1` + `zwp_virtual_keyboard_manager_v1` |
-| **Linux (Wayland GNOME/KDE/Umum)** | `libei` / `org.freedesktop.portal.RemoteDesktop` / fallback `/dev/uinput` |
-| **Linux (X11)** | `XTest` extension (`XTestFakeMotionEvent`, `XTestFakeKeyEvent`) |
+| **Unix (Wayland GNOME/KDE/Umum)** | **`libei` / `reis`** (`liboeffis` / `ashpd` `org.freedesktop.portal.RemoteDesktop` → `ConnectToEIS`) atau fallback `/dev/uinput` (khusus Linux) |
+| **Unix (X11 — Linux & BSD)** | `XTest` extension (`XTestFakeMotionEvent`, `XTestFakeKeyEvent`) |
 | **Windows (10/11)** | Win32 `SendInput` (terkalibrasi DPI & koordinat virtual desktop) |
 | **macOS** | CoreGraphics `CGEventPost` |
 | **Redox OS** | Event injection ke multiplexer **`inputd`** / scheme **`orbital:`** |
@@ -54,8 +54,9 @@ Server berkomunikasi melalui **JSON-RPC 2.0** standar MCP (`stdio` untuk integra
 
 ### 2.2 MCP Resources & Subscriptions
 - `subpixel://scene/current` — snapshot USSG terbaru.
-- `subpixel://windows/tree` — hierarki window Sway + overlay.
-- `subpixel://telemetry/metrics` — latensi capture (ms), jumlah dirty tiles/detik, status backend (`dmabuf` / `pipewire` / `atspi`).
+- `subpixel://windows/tree` — hierarki window aktif + overlay.
+- `subpixel://telemetry/capabilities` — `CapabilityManifest` hasil *runtime auto-probe* (`Full` / `VisualAndWindow` / `MinimalByteOnly`, backend aktif per axis, `CoordinateSpace`, serta alasan penolakan non-fatal di `probe_report`).
+- `subpixel://telemetry/metrics` — latensi capture (ms), jumlah dirty tiles/detik, status backend aktif.
 
 ---
 

@@ -12,7 +12,7 @@ Agar inti proyek tidak terkunci pada satu OS atau C library, repositori dipisahk
   - Definisi 4 trait PAL (`FrameSource`, `WindowTreeSource`, `SemanticTreeSource`, `InputSink`), tipe `LinearFrameSlice`, `ByteFrameDelta`, USSG, segmentasi edge/kontras, `blake3`/`xxhash-rust`, dan antarmuka JEPA.
 - **`subpixel-mcp`** *(Lintas OS)*:
   - `rmcp` (official Rust MCP SDK: `stdio` & *Streamable HTTP*), `tokio`, `serde`/`serde_json`, *runtime capability probe*, guardrails, dan audit logger.
-- **`subpixel-backend-linux`** *(Wayland `wlroots` + `PipeWire` + `X11` + `AT-SPI2`)*
+- **`subpixel-backend-unix`** *(Shared `#[cfg(unix)]` selain macOS/Redox: mencakup Linux + FreeBSD + OpenBSD + NetBSD untuk Wayland/PipeWire/X11/D-Bus, dengan `#[cfg(target_os = "linux")]` khusus ioctl kernel seperti `/dev/uinput` & `DRM`)*
 - **`subpixel-backend-windows`** *(`windows-rs`: `DXGI Desktop Duplication` + `IUIAutomation` + Win32 `SendInput`)*
 - **`subpixel-backend-macos`** *(`ScreenCaptureKit` + `AXUIElement` + `CGEventPost`)*
 - **`subpixel-backend-redox`** *(Native Rust Redox schemes: `display:` / `orbital:` / `inputd`)*
@@ -23,11 +23,12 @@ Agar inti proyek tidak terkunci pada satu OS atau C library, repositori dipisahk
 - `serde` / `serde_json` — serialisasi USSG dan payload MCP.
 
 ### 1.2 Backend Grafis & Zero-Copy Buffer (Per Platform)
-- **Linux (`subpixel-backend-linux`):**
+- **Unix (`subpixel-backend-unix` — Linux, FreeBSD, OpenBSD, NetBSD):**
   - `wayland-client` + `wayland-protocols` + `wayland-protocols-wlr` (`zwlr_screencopy_manager_v1`, `ext-image-copy-capture-v1`, `zwlr_export_dmabuf_manager_v1`, `ext-foreign-toplevel-list-v1`, `zwlr_virtual_pointer_manager_v1`, `zwp_virtual_keyboard_manager_v1`).
-  - `pipewire` (`pipewire-rs`) + `ashpd` (portal fallback untuk GNOME/KDE).
-  - `x11rb` (fallback X11 `XShm`/`XDamage`/`EWMH`/`XTest`).
-  - `drm` + `gbm` / `ash` (opsional GPU detiling).
+  - `pipewire` (`pipewire-rs`) + `ashpd` (portal fallback terverifikasi untuk GNOME/KDE).
+  - `reis` (implementasi pure-Rust untuk protokol **`libei`/`libeis`**) + `ashpd` (`RemoteDesktop::ConnectToEIS`).
+  - `x11rb` (fallback X11 `MIT-SHM`/`XDamage`/`RANDR`/`EWMH`/`XTest`).
+  - `drm` + `gbm` / `ash` (khusus Linux / opsi GPU detiling).
 - **Windows (`subpixel-backend-windows`):** `windows` (`windows-rs`) untuk `DXGI` (`IDXGIOutputDuplication`), `Win32::Graphics::Dwm`, dan `IUIAutomation`.
 - **macOS (`subpixel-backend-macos`):** `screencapturekit` / `core-graphics` / `accessibility-sys`.
 - **Redox OS (`subpixel-backend-redox`):** Akses *scheme* langsung (`redox_syscall` / `std::fs::File` ke `display:`/`orbital:` & `inputd`) tanpa C FFI.
@@ -99,7 +100,7 @@ subpixel-mcp/
 ├── crates/
 │   ├── subpixel-core/                    # Pure Rust: PAL traits, byte-delta, USSG, JEPA iface
 │   ├── subpixel-mcp/                     # MCP server (rmcp), runtime probe, guardrails
-│   ├── subpixel-backend-linux/           # Wayland (wlroots/PipeWire) + X11 + AT-SPI2
+│   ├── subpixel-backend-unix/            # Shared Unix (Linux/BSD): Wayland, PipeWire, X11, libei/reis, AT-SPI2
 │   ├── subpixel-backend-windows/         # DXGI Desktop Duplication + IUIAutomation + SendInput
 │   ├── subpixel-backend-macos/           # ScreenCaptureKit + AXUIElement + CGEventPost
 │   └── subpixel-backend-redox/           # Native Redox OS schemes (Orbital / display: / inputd)
@@ -111,7 +112,8 @@ subpixel-mcp/
     ├── 05-rust-crate-stack-and-research-roadmap.md
     ├── 06-use-cases-and-community-primer.md
     ├── 07-transport-deployment-and-security.md
-    └── 08-cross-platform-hal-and-redox.md
+    ├── 08-cross-platform-hal-and-redox.md
+    └── 09-os-display-taxonomy-and-capability-matrix.md
 ```
 
 *(Workspace `crates/` akan diinisialisasi setelah hasil riset Fase 0 memvalidasi kontrak trait `FrameSource` dan `InputSink` di host baseline.)*

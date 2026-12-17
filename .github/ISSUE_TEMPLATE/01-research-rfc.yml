@@ -19,6 +19,7 @@ body:
         - "05 — Rust Stack & Build/Benchmark"
         - "07 — Transport, Deployment & Security"
         - "08 — Cross-Platform PAL, Auto-Probe & Redox OS"
+        - "09 — OS/Display Taxonomy & Capability Matrix"
         - "Lintas Layer / Lainnya"
     validations:
       required: true

@@ -19,7 +19,7 @@ Proyek ini masih berada di tahap **riset arsitektur & eksplorasi sistem (Fase 0)
 
 ## Apa yang Sedang Paling Dibutuhkan?
 
-1. **Arsitektur Backend PAL Lintas OS:** Kontribusi desain & PoC untuk adapter **Linux** (`ext-image-copy-capture`, `PipeWire`, `X11`), **Windows** (`DXGI Desktop Duplication` + `IUIAutomation` + `SendInput`), **macOS** (`ScreenCaptureKit` + `AXUIElement`), dan **Redox OS** (`Orbital` / `display:` / `inputd` schemes).
+1. **Arsitektur Backend PAL Lintas OS:** Kontribusi desain & PoC untuk adapter **Unix** (`subpixel-backend-unix`: Linux & FreeBSD/OpenBSD/NetBSD via `ext-image-copy-capture`, `PipeWire`, `libei`/`reis`, `X11`), **Windows** (`DXGI Desktop Duplication` + `IUIAutomation` + `SendInput`), **macOS** (`ScreenCaptureKit` + `AXUIElement`), dan **Redox OS** (`Orbital` / `display:` / `inputd` schemes).
 2. **Validasi Protokol & Runtime Auto-Probe:** Menguji deteksi otomatis kemampuan compositor/OS tanpa konfigurasi manual dari pengguna, serta *graceful degradation* saat layer aksesibilitas/WM tidak ada.
 3. **Benchmark Linearisasi Byte & GPU Tiling:** Data nyata performa `copy_with_damage` / `DXGI GetFrameDirtyRects` / linear framebuffer vs detiling GPU.
 4. **Riset UI-JEPA:** Desain representasi *dual-branch encoder*, skema *dataset transition logging* yang aman privasi, dan evaluasi model ringan (ONNX INT8 / pure-Rust `candle`/`burn`).

@@ -42,12 +42,12 @@ Kabar baiknya: **~80% arsitektur `subpixel-mcp` bersifat 100% independen terhada
 
 ## 2. Matriks Implementasi Lintas OS & Display Stack
 
-| Trait | Linux: Wayland (`wlroots`) | Linux: Wayland (GNOME/KDE/Umum) | Linux: X11 | Windows (10/11) | macOS | **Redox OS** |
+| Trait | Unix: Wayland (`wlroots`/`Smithay`/`Aquamarine`) | Unix: Wayland (GNOME/KDE/Umum) | Unix: X11 (Linux & *BSD) | Windows (10/11) | macOS | **Redox OS** |
 |---|---|---|---|---|---|---|
 | **`FrameSource`** | `ext-image-copy-capture-v1` / `wlr-screencopy` / `export-dmabuf` | `PipeWire` + `xdg-desktop-portal` (`SPA_META_VideoDamage`) | `XShmGetImage` + `XDamage` | **DXGI Desktop Duplication** (`IDXGIOutputDuplication` + `GetFrameDirtyRects`) / WGC | **ScreenCaptureKit** (`SCStream` → `IOSurface`) | Scheme **`display:` / `orbital:`** & framebuffer driver (`vesad`, `virtio-gpud`) |
-| **`WindowTreeSource`** | `ext-foreign-toplevel-list` / IPC (`swayipc`, Hyprland) | Portal / D-Bus compositor (jika tersedia) | `EWMH` (`_NET_CLIENT_LIST_STACKING`) | Win32 `EnumWindows` + `DwmGetWindowAttribute` | `CGWindowListCopyWindowInfo` | Handle window / metadata **Orbital** (`orbital:` scheme) |
-| **`SemanticTreeSource`** | `AT-SPI2` (`zbus`) | `AT-SPI2` (`zbus`) | `AT-SPI2` (`zbus`) | **UI Automation** (`IUIAutomation` COM) | **`AXUIElement`** Accessibility API | Kosong (*Graceful Fallback* ke Byte+JEPA, atau scheme inspeksi opsional) |
-| **`InputSink`** | `wlr-virtual-pointer` & `virtual-keyboard` | `libei` / `RemoteDesktop` Portal / `/dev/uinput` | `XTest` | Win32 **`SendInput`** | **`CGEventPost`** | Daemon **`inputd`** / event injection ke **Orbital** scheme |
+| **`WindowTreeSource`** | `ext-foreign-toplevel-list` / IPC (`swayipc`, Hyprland) | Portal / D-Bus compositor (jika tersedia) | `EWMH` (`_NET_CLIENT_LIST_STACKING`) | Win32 `EnumWindows` + `DwmGetWindowAttribute` | `CGWindowListCopyWindowInfo` | Handle window **Orbital** *(+ klien Wayland via `Smithay`)* |
+| **`SemanticTreeSource`** | `AT-SPI2` (`zbus`, termasuk app berbasis **`AccessKit`**) | `AT-SPI2` (`zbus`) | `AT-SPI2` (`zbus`) | **UI Automation** (`IUIAutomation` COM) | **`AXUIElement`** Accessibility API | Kosong (*Graceful Fallback* ke Byte+JEPA, atau scheme inspeksi opsional) |
+| **`InputSink`** | `wlr-virtual-pointer` & `virtual-keyboard` (`xkbcommon`) | **`libei` / `reis`** (`RemoteDesktop` Portal) / `/dev/uinput` (Linux) | `XTest` | Win32 **`SendInput`** | **`CGEventPost`** | Daemon **`inputd`** / event injection ke **Orbital** scheme |
 
 > **Fakta Penting:** Windows (`DXGI Desktop Duplication` + `IUIAutomation`) dan macOS (`ScreenCaptureKit` + `AXUIElement`) justru memiliki API yang jauh lebih seragam dibanding fragmentasi compositor Linux—sementara **Redox OS** memiliki keselarasan bahasa 100% di Rust.
 
@@ -58,12 +58,15 @@ Kabar baiknya: **~80% arsitektur `subpixel-mcp` bersifat 100% independen terhada
 Pengguna **tidak pernah** menulis file konfigurasi manual untuk memberi tahu DE/WM atau OS apa yang mereka pakai.
 
 ### 3.1 Alur Deteksi Otomatis Saat Startup (`probe_platform()`)
-1. **Compile-time target selection** (`#[cfg(target_os = "...")]`) memilih keluarga adapter OS yang relevan.
-2. **Runtime capability probing** (contoh pada Linux):
-   - Cek sesi Wayland (`WAYLAND_DISPLAY`): probe Wayland registry globals → prioritaskan `ext-image-copy-capture-v1` / `zwlr_screencopy_manager_v1` + `virtual-pointer`.
-   - Jika compositor tidak mengekspos protokol `wlroots` (misalnya GNOME Mutter atau KDE KWin): otomatis jatuh ke **PipeWire ScreenCast + RemoteDesktop/libei**.
-   - Jika bukan sesi Wayland (`DISPLAY` X11 aktif): otomatis jatuh ke **X11 (`XShm` + `XDamage` + `EWMH` + `XTest`)**.
-   - Jalankan `SemanticTreeSource` dan `WindowTreeSource` dalam mode *non-fatal probe*: jika D-Bus `AT-SPI2` mati atau IPC WM tidak ada, backend tetap menyala dengan status `CapabilityLevel::Degraded` (bukan panic/crash!).
+1. **Pemisahan `#[cfg(unix)]` vs `#[cfg(target_os = "linux")]`:** Protokol Wayland, X11, PipeWire, dan D-Bus identik di Linux, FreeBSD, OpenBSD, dan NetBSD (`subpixel-backend-unix`); hanya ioctl kernel Linux (`/dev/uinput`, `DRM`) yang dikunci di `target_os = "linux"`.
+2. **Probing Soket & Registry Secara Independen (Tanpa Cek Distro/DE):**
+   - `probe_platform()` tidak membaca `/etc/os-release` atau `$XDG_CURRENT_DESKTOP`. Ia langsung menyambung soket Wayland (`wl_registry.roundtrip()`), soket X11 (`x11rb`), atau D-Bus portal (`ashpd`), lalu menguji setiap dari 4 axis PAL secara independen.
+   - Jika berjalan di GNOME/KDE Wayland, jalur produksi terverifikasi otomatis memilih **`PipeWire + xdg-desktop-portal`** dan **`libei`/`reis` (`RemoteDesktop` → `ConnectToEIS`)**, sambil tetap mem-probe `ext-image-copy-capture-v1` secara oportunistik.
+   - Jika driver/compositor tidak menyertakan `damage_rects` (mis. X11 dasar atau framebuffer linear Redox OS), `subpixel-core` menyintesis *dirty tiles* lewat hashing 16×16 secara seragam.
+   - Jika `SemanticTreeSource` atau `WindowTreeSource` tidak ada, startup **tetap sukses** pada level `VisualAndWindow` atau `MinimalByteOnly` (*non-fatal fallback*).
+   - Hasil probe terekspos transparan pada resource MCP `subpixel://telemetry/capabilities` (`CapabilityManifest`).
+
+> Peta taksonomi lengkap dari kernel/seat (`libseat`, `wscons`, `drm-kmod`) hingga display/input/accessibility dibahas mendalam di **[09 — Taksonomi OS/Display & Peta Kata Kunci](./09-os-display-taxonomy-and-capability-matrix.md)**.
 
 ### 3.2 Matriks Degradasi Halus (*Graceful Degradation*)
 
@@ -91,7 +94,8 @@ Berbeda dari Linux yang memisahkan DRM/Wayland/D-Bus/evdev dengan banyak pustaka
 1. **Zero C-FFI di `subpixel-core`:** Karena `subpixel-core` tidak bergantung pada `libdrm`, `libpipewire`, `glibc`, atau C++ runtime, seluruh engine *tile hashing*, segmentasi byte, USSG, dan protokol MCP dapat dikompilasi ke target **`x86_64-unknown-redox`** dengan gesekan minimal.
 2. **Akses Framebuffer Linear yang Alami:** Pada Redox OS, driver grafis dan Orbital bekerja langsung dengan **linear pixel framebuffer**—tidak ada kerumitan detiling vendor GPU seperti modifier `I915_FORMAT_MOD_Y_TILED` yang ditemui di Linux `i915`.
 3. **Ekosistem Native Rust End-to-End:** Pengembang Redox OS dapat berkontribusi di `crates/subpixel-backend-redox` menggunakan Rust idiomatik berbasis *scheme file descriptors* (`open`/`read`/`write`), bukan wrapper C yang rawan *unsafe memory bugs*.
-4. **Peluang Kontribusi Hulu ke Orbital:** Karena Orbital masih ringan dan belum memiliki tumpukan legacy seperti X11/AT-SPI2, komunitas dapat mendiskusikan penambahan **scheme inspeksi & input virtual ringan di Orbital** (mis. *damage region notification*, *window geometry read-only scheme*, dan *synthetic input scheme*), sehingga Redox OS berpotensi menjadi OS mikrokernel pertama yang *AI-agent-native* secara aman melalui capability-based scheme!
+4. **Dukungan Wayland di Orbital:** Redox OS juga telah mendaratkan dukungan awal klien **Wayland langsung di dalam Orbital** (memanfaatkan modul **`Smithay`**), membuka peluang eksperimen lintas-protokol tanpa memerlukan port `wlroots`/`DRM` Linux.
+5. **Peluang Kontribusi Hulu ke Orbital:** Karena Orbital masih ringan dan belum memiliki tumpukan legacy seperti X11/AT-SPI2, komunitas dapat mendiskusikan penambahan **scheme inspeksi & input virtual ringan di Orbital** (mis. *damage region notification*, *window geometry read-only scheme*, dan *synthetic input scheme*), sehingga Redox OS berpotensi menjadi OS mikrokernel pertama yang *AI-agent-native* secara aman melalui capability-based scheme!
 
 ### 4.3 Batasan Realistis di Redox OS Saat Ini
 - **JEPA Inference di Target Redox:** Runtime ML berbasis C++ seperti `onnxruntime` (`ort`) belum tentu tersedia mulus di Redox OS; karena itu jalur inference lokal di Redox lebih cocok memakai **Mode 0 (Zero-ML Byte-Delta + USSG)**, **model pure-Rust ringan (`candle` / tensor ops tanpa C++ FFI)**, atau **Mode 2 (offload predictor JEPA ke worker eksternal via TCP/HTTP)**.
