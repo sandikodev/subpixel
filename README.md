@@ -1,37 +1,38 @@
 <div align="center">
 
-<img src="./assets/hero-banner.jpg" alt="subpixel-mcp — Zero-Screenshot, Byte-First, JEPA-Guided Computer Use Banner" width="100%" />
+<img src="./assets/hero-banner.jpg" alt="subpixel — Zero-Screenshot, Byte-First, JEPA-Guided Computer Use Banner" width="100%" />
 
 <br /><br />
 
-<img src="./assets/mascot-logo.jpg" alt="Pixi — Maskot subpixel-mcp" width="120" style="border-radius: 20px;" />
+<img src="./assets/mascot-logo.jpg" alt="Pixi — Maskot subpixel" width="120" style="border-radius: 20px;" />
 
-# subpixel-mcp
+# subpixel
 
 **Zero-Screenshot, Byte-First, Hybrid-Semantic & JEPA-Driven *Computer Use* Engine (Rust)**
-*(dengan MCP sebagai adapter harness pertama; dapat diekspos lewat `stdio`, `Streamable HTTP`, Daemon IPC, CLI, maupun SDK)*
+*(dengan `subpixel-mcp` sebagai adapter MCP pertama; mendukung `stdio`, `Streamable HTTP`, Daemon IPC, CLI, maupun SDK)*
 
 [![Phase](https://img.shields.io/badge/Stage-Research_%26_Architecture_(Phase_0)-f59e0b?style=for-the-badge)](./docs/05-rust-crate-stack-and-research-roadmap.md)
 [![Language](https://img.shields.io/badge/Target_Stack-Rust_%7C_Linux_%7C_Windows_%7C_macOS_%7C_Redox_OS-ea580c?style=for-the-badge)](./docs/08-cross-platform-hal-and-redox.md)
-[![Protocol](https://img.shields.io/badge/Protocol-MCP_(stdio_%2F_Streamable_HTTP)-14b8a6?style=for-the-badge)](./docs/04-deterministic-input-and-mcp-spec.md)
+[![Protocol](https://img.shields.io/badge/Adapter-MCP_(stdio_%2F_Streamable_HTTP)-14b8a6?style=for-the-badge)](./docs/04-deterministic-input-and-mcp-spec.md)
+[![Docs](https://img.shields.io/badge/Website-sandikodev.github.io%2Fsubpixel-38bdf8?style=for-the-badge)](https://sandikodev.github.io/subpixel/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6366f1?style=for-the-badge)](./LICENSE)
 
-[Mulai Membaca](#-mengapa-subpixel-mcp) • [Bisa Apa Saja?](#-bisa-apa-saja-nanti) • [Peta Literatur](#-peta-dokumen-riset--literatur-komunitas) • [OpenKB & Evaluasi PoC](#-openkb--evaluasi-bertahap) • [Diskusi & Kontribusi](#-ikut-berdiskusi--berkontribusi)
+[Mulai Membaca](#-mengapa-subpixel) • [Bisa Apa Saja?](#-bisa-apa-saja-nanti) • [Peta Literatur](#-peta-dokumen-riset--literatur-komunitas) • [OpenKB & Evaluasi PoC](#-openkb--evaluasi-bertahap) • [Diskusi & Kontribusi](#-ikut-berdiskusi--berkontribusi)
 
 </div>
 
 ---
 
-## Mengapa `subpixel-mcp`?
+## Mengapa `subpixel`?
 
 Hampir semua sistem *computer use* hari ini memakai cara yang sama: ambil **screenshot penuh**, kompres ke PNG/JPEG, kirim ke model multimodal/VLM, lalu minta model menebak koordinat `(x, y)` dari gambar. Pendekatan ini boros token, lambat di transfer jaringan, rentan meleset beberapa pixel, dan harus memfoto ulang layar hanya untuk tahu apakah klik tadi berhasil.
 
-> **Catatan Arsitektur Penting:** Pada proyek ini, **MCP hanyalah salah satu *socket* / protokol transport** untuk terhubung ke harness agen AI (Claude Desktop, Codex, Antigravity, OpenCode, dll.). Inti sebenarnya berada di engine **`subpixel-core` + `subpixel-jepa`** yang independen dari MCP maupun LLM harness tertentu — lihat kajian lengkapnya di **[Dokumen 10](./docs/10-industry-landscape-domain-workflows-and-mcp-decoupling.md)**.
+> **Catatan Arsitektur Penting:** Proyek ini bernama **`subpixel`** — sebuah engine persepsi & aktuasi GUI lintas platform (`subpixel-core` + `subpixel-jepa`). **MCP (`subpixel-mcp`) hanyalah salah satu *socket* / adapter harness** untuk terhubung ke agen AI (Claude Desktop, Codex, Antigravity, OpenCode, dll.) — lihat kajian lengkapnya di **[Dokumen 10](./docs/10-industry-landscape-domain-workflows-and-mcp-decoupling.md)**.
 
-`subpixel-mcp` membalik pendekatannya dengan turun ke **layer grafis dan subsistem OS di bawah layar**:
+`subpixel` membalik pendekatannya dengan turun ke **layer grafis dan subsistem OS di bawah layar**:
 
 <div align="center">
-  <img src="./assets/paradigm-comparison.jpg" alt="Screenshot+VLM vs subpixel-mcp Byte-First & Structural Graph" width="90%" />
+  <img src="./assets/paradigm-comparison.jpg" alt="Screenshot+VLM vs subpixel Byte-First & Structural Graph" width="90%" />
   <br />
   <sub><em>Kiri: agen kelelahan mengunyah tumpukan screenshot statis. Kanan: agen membaca graf struktur UI, byte-delta subpixel, dan prediksi transisi state secara langsung.</em></sub>
 </div>
@@ -45,7 +46,7 @@ Hampir semua sistem *computer use* hari ini memakai cara yang sama: ambil **scre
 
 ## Perbandingan Singkat
 
-| Dimensi | Pendekatan Klasik (Screenshot + VLM) | Pendekatan `subpixel-mcp` |
+| Dimensi | Pendekatan Klasik (Screenshot + VLM) | Pendekatan `subpixel` |
 |---|---|---|
 | **Pipeline Frame** | Capture → Readback → Encode PNG → Base64 → Vision Tokens | Zero-copy DMA-BUF / `wl_shm` → Tile hash/delta → USSG + Latent Patch |
 | **Grounding Koordinat** | Estimasi visual probabilistik (sering meleset) | Deterministik dari compositor rect + AT-SPI2 extents + kontur byte |
@@ -71,7 +72,7 @@ Dirancang sebagai server MCP mandiri yang dapat dipakai langsung dari agen CLI/I
 
 ## Arsitektur Lintas Platform & *Zero-Config Discovery*
 
-`subpixel-mcp` **tidak mengikatkan intinya ke satu OS atau WM tertentu** dan **tidak memaksa user menulis konfigurasi deklaratif stack host secara manual**. Sekitar ~80% kode inti (`subpixel-core`: *tile delta*, segmentasi byte, USSG, JEPA, dan MCP server) adalah **100% pure Rust OS-agnostic** tanpa C FFI wajib—sehingga kompatibel penuh hingga target native Rust seperti **Redox OS**.
+`subpixel` **tidak mengikatkan intinya ke satu OS atau WM tertentu** dan **tidak memaksa user menulis konfigurasi deklaratif stack host secara manual**. Sekitar ~80% kode inti (`subpixel-core`: *tile delta*, segmentasi byte, USSG, JEPA) adalah **100% pure Rust OS-agnostic** tanpa C FFI wajib—sehingga kompatibel penuh hingga target native Rust seperti **Redox OS**.
 
 Saat startup, *runtime capability probe* mendeteksi backend yang tersedia dan menerapkan *graceful degradation* otomatis:
 
@@ -125,10 +126,9 @@ Untuk eksperimen PoC Fase 0–2 sebelum ekspansi backend lintas OS, riset awal d
 Repositori ini menerapkan protokol **[OpenKB (`.openkb/`)](./.openkb/README.md)** agar AI agent dan developer memiliki acuan bersama yang ringkas:
 
 - **[`.openkb/SHARED/poc-evaluation-gates.md`](./.openkb/SHARED/poc-evaluation-gates.md)** — Kriteria lulus (*stage gates*) bertahap Fase 0–4 dengan target metrik nyata.
-- **[`.openkb/SHARED/agentic-closed-loop.md`](./.openkb/SHARED/agentic-closed-loop.md)** — Blueprint 21+ peran agen dalam 5 Squad untuk membangun & menguji proyek secara *closed-loop*.
-- **[`workflows/README.md`](./workflows/README.md)** — Program *closed-loop* siap pakai untuk **Antigravity CLI (`agy`)**: [`workflows/closed_loop_gate.py`](./workflows/closed_loop_gate.py) (`run_workflow`), skill [`.agents/skills/subpixel-closed-loop/`](./.agents/skills/subpixel-closed-loop/SKILL.md), dan [`scripts/agy-closed-loop.sh`](./scripts/agy-closed-loop.sh).
+- **[`.openkb/SHARED/agentic-closed-loop.md`](./.openkb/SHARED/agentic-closed-loop.md)** — Blueprint 21+ peran agen dalam 5 Squad untuk membangun & menguji proyek secara *closed-loop* (netral terhadap harness).
 - **[`.openkb/SHARED/decision-log.md`](./.openkb/SHARED/decision-log.md)**, **[`glossary.md`](./.openkb/SHARED/glossary.md)**, & **[`references.md`](./.openkb/SHARED/references.md)** — Konteks cepat untuk agen dan kontributor.
-- **Kebebasan Workflow Kontributor:** Simpan catatan pribadi secara lokal di `.openkb/PERSONAL/<username>/` (gitignored), **atau** bagikan workflow/evaluasi tim Anda secara publik di **orphan branch `openkb/<username>`** (contoh: [`openkb/sandikodev`](https://github.com/sandikodev/subpixel-mcp/tree/openkb/sandikodev)).
+- **Kebebasan Workflow Kontributor:** Simpan catatan & skrip harness pribadi secara lokal di `.openkb/PERSONAL/<username>/` (gitignored), **atau** bagikan workflow/evaluasi tim Anda secara publik di **orphan branch `openkb/<username>`** (contoh implementasi `agy`: [`openkb/sandikodev`](https://github.com/sandikodev/subpixel/tree/openkb/sandikodev)).
 
 ---
 
@@ -136,7 +136,8 @@ Repositori ini menerapkan protokol **[OpenKB (`.openkb/`)](./.openkb/README.md)*
 
 Proyek ini **terbuka untuk siapa saja**—baik Anda peneliti JEPA/ML, pengembang backend **Linux (Wayland/X11)**, **Windows (DXGI/UIA)**, **macOS (ScreenCaptureKit/AX)**, **Redox OS (Orbital/Schemes)**, maupun pengguna agen AI yang ingin mendiskusikan *computer use* generasi berikutnya!
 
-- 💬 **Tanya jawab, ide liar, & diskusi konsep:** [GitHub Discussions](https://github.com/sandikodev/subpixel-mcp/discussions)
+- 💬 **Tanya jawab, ide liar, & diskusi konsep:** [GitHub Discussions](https://github.com/sandikodev/subpixel/discussions)
+- 🌐 **Situs Dokumentasi Publik (Astro + Tailwind):** [`gh-pages`](https://github.com/sandikodev/subpixel/tree/gh-pages) / [sandikodev.github.io/subpixel](https://sandikodev.github.io/subpixel/)
 - 🔬 **Ajukan proposal riset / RFC:** Gunakan template *Research Proposal* di tab **Issues**
 - 🖥️ **Laporkan kompatibilitas compositor/GPU Anda:** Gunakan template *Compositor & Hardware Report*
 - 📖 **Panduan lengkap kontributor:** Baca [CONTRIBUTING.md](./CONTRIBUTING.md) dan [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md)

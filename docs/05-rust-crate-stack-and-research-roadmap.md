@@ -51,7 +51,7 @@ Mengacu pada [BUILD_RULES.md](../../../dotfiles/BUILD_RULES.md):
 - Host `enigma` menganut prinsip meminimalkan pencemaran build cache berat di host dan menganjurkan kompilasi berat di dalam **Distrobox + Podman**.
 - Saat pengujian awal di `enigma`:
   - Perpustakaan sistem yang dibutuhkan (`wayland-client`, `wlroots-0.19`, `libdrm`, `gbm`, `libpipewire-0.3`, `xkbcommon`, `libinput`) sudah terpasang di host (`pkg-config` terverifikasi).
-  - Untuk kompilasi berkelanjutan proyek `subpixel-mcp` (yang melibatkan `cargo build` berulang + crate `pipewire`/`zbus`/`ort`), disarankan menyiapkan container Distrobox khusus (mis. `distrobox create --name subpixel-dev`) dengan `target/` cache terisolasi, lalu menjalankan binary rilisnya langsung di sesi SwayFX host.
+  - Untuk kompilasi berkelanjutan proyek `subpixel` (yang melibatkan `cargo build` berulang + crate `pipewire`/`zbus`/`ort`), disarankan menyiapkan container Distrobox khusus (mis. `distrobox create --name subpixel-dev`) dengan `target/` cache terisolasi, lalu menjalankan binary rilisnya langsung di sesi SwayFX host.
 
 ---
 
@@ -94,12 +94,12 @@ Sebelum menulis MCP server penuh, riset dibagi menjadi **5 fase terukur** di man
 ## 4. Ringkasan Struktur Workspace yang Direncanakan
 
 ```text
-subpixel-mcp/
+subpixel/
 ├── Cargo.toml                            # Cargo Workspace root
 ├── README.md
 ├── crates/
 │   ├── subpixel-core/                    # Pure Rust: PAL traits, byte-delta, USSG, JEPA iface
-│   ├── subpixel-mcp/                     # MCP server (rmcp), runtime probe, guardrails
+│   ├── subpixel/                     # MCP server (rmcp), runtime probe, guardrails
 │   ├── subpixel-backend-unix/            # Shared Unix (Linux/BSD): Wayland, PipeWire, X11, libei/reis, AT-SPI2
 │   ├── subpixel-backend-windows/         # DXGI Desktop Duplication + IUIAutomation + SendInput
 │   ├── subpixel-backend-macos/           # ScreenCaptureKit + AXUIElement + CGEventPost

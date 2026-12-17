@@ -1,4 +1,4 @@
-# Blueprint Tim Agentic *Closed-Loop* (`subpixel-mcp`)
+# Blueprint Tim Agentic *Closed-Loop* (`subpixel`)
 
 Dokumen ini mendefinisikan **peran pekerja agentic**, **aturan isolasi hardware**, dan **siklus feedback *closed-loop*** untuk membangun serta memverifikasi proyek ini secara otonom maupun semi-otonom.
 
@@ -91,9 +91,7 @@ Banyak agen LLM dapat bekerja paralel menulis kode di cloud, **tetapi eksekusi l
 
 ---
 
-## 4. Program Eksekusi Nyata untuk `agy` (Antigravity CLI)
+## 4. Contoh Implementasi Harness (Di Luar `main`)
 
-Topologi di atas sudah diwujudkan menjadi program *closed-loop* yang dapat langsung dijalankan di repo ini:
-- **In-Session Multi-Agent Workflow (`run_workflow`):** [`workflows/closed_loop_gate.py`](../../workflows/closed_loop_gate.py) (dipicu otomatis lewat skill [`.agents/skills/subpixel-closed-loop/SKILL.md`](../../.agents/skills/subpixel-closed-loop/SKILL.md))
-- **Headless CLI Runner (`agy --print`):** [`scripts/agy-closed-loop.sh`](../../scripts/agy-closed-loop.sh) + [`scripts/gate-verdict.schema.json`](../../scripts/gate-verdict.schema.json)
-- **Panduan Pemakaian:** [`workflows/README.md`](../../workflows/README.md)
+Agar `main` tidak terikat pada satu CLI/harness agen tertentu, implementasi skrip *closed-loop* konkret disimpan per kontributor di `.openkb/PERSONAL/` atau orphan branch `openkb/<username>`:
+- **Contoh Implementasi untuk Antigravity CLI (`agy`):** lihat orphan branch [`openkb/sandikodev`](https://github.com/sandikodev/subpixel/tree/openkb/sandikodev) (`agy-harness/workflows/closed_loop_gate.py`, `agy-harness/scripts/agy-closed-loop.sh`, `agy-harness/skills/subpixel-closed-loop/SKILL.md`).

@@ -1,6 +1,6 @@
-# Berkontribusi di `subpixel-mcp`
+# Berkontribusi di `subpixel`
 
-Selamat datang! Terima kasih sudah tertarik ikut membangun, meneliti, dan berdiskusi di **`subpixel-mcp`**.
+Selamat datang! Terima kasih sudah tertarik ikut membangun, meneliti, dan berdiskusi di **`subpixel`**.
 
 Proyek ini masih berada di tahap **riset arsitektur & eksplorasi sistem (Fase 0)** menuju implementasi Rust. Justru di tahap inilah kontribusi pemikiran, eksperimen kecil, koreksi teknis, dan diskusi terbuka dari komunitas sangat berarti.
 

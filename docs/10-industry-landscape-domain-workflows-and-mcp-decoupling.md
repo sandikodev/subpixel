@@ -41,9 +41,9 @@ Dalam ekosistem agen AI, **MCP (Model Context Protocol)** berada di posisi yang 
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
-### Posisi Penamaan Proyek (Diskusi Terbuka Komunitas)
-- Nama repositori saat ini (`subpixel-mcp`) tetap dipertahankan sebagai nama publik yang mudah ditemukan oleh pengguna ekosistem MCP dan agen AI.
-- Secara arsitektur kode (lihat [Dokumen 05](./05-rust-crate-stack-and-research-roadmap.md)), **engine inti** berdiri mandiri di `subpixel-core` + `subpixel-jepa` + `subpixel-backend-*`, sementara `subpixel-mcp` diposisikan sebagai **binding/adapter MCP pertama** di atas engine tersebut—terbuka untuk penambahan `subpixel-cli`, `subpixel-daemon` (Unix socket/gRPC), maupun SDK bahasa lain.
+### Posisi Penamaan Proyek (`subpixel` vs `subpixel-mcp`)
+- Nama proyek & repositori resmi adalah **`subpixel`** (`github.com/sandikodev/subpixel`) — mencerminkan fokus sejatinya sebagai mesin persepsi subpixel/byte & aktuasi GUI lintas platform.
+- Di dalam workspace Cargo (lihat [Dokumen 05](./05-rust-crate-stack-and-research-roadmap.md)), **engine inti** berdiri mandiri di `subpixel-core` + `subpixel-jepa` + `subpixel-backend-*`, sementara **`subpixel-mcp`** diposisikan tegas sebagai **crate adapter MCP pertama** di atas engine tersebut—berdampingan dengan `subpixel-cli`, `subpixel-daemon` (Unix socket/gRPC), maupun SDK bahasa lain.
 
 ---
 

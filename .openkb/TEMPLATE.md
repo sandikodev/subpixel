@@ -21,19 +21,20 @@ Buat file minimal:
 Disarankan memakai `git worktree` agar working tree `main` Anda tidak terganggu:
 
 ```bash
-# 1. Buat orphan branch lewat worktree sementara
-git worktree add --orphan -b openkb/<username> ../subpixel-openkb-<username>
-cd ../subpixel-openkb-<username>
+# 1. Buat orphan branch atau mount ke .openkb/PERSONAL/<username>
+git worktree add --orphan -b openkb/<username> .openkb/PERSONAL/<username>
+cd .openkb/PERSONAL/<username>
 
-# 2. Isi file OpenKB Anda (README.md, profile.md, evaluation-tracker.md, agent-workflow.md)
+# 2. Isi file OpenKB Anda (README.md, profile.md, evaluation-tracker.md, workflow harness Anda)
 # 3. Commit dan push ke fork/origin
 git add -A
 git commit -m "openkb(<username>): initialize personal evaluation & agentic workflow"
 git push -u origin openkb/<username>
 
-# 4. Bersihkan worktree jika selesai mengedit
+# 4. Biarkan termount di .openkb/PERSONAL/<username> (sudah ter-ignore di main!),
+#    atau lepas dengan:
 cd -
-git worktree remove ../subpixel-openkb-<username>
+git worktree remove .openkb/PERSONAL/<username>
 ```
 
 ---

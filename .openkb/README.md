@@ -1,4 +1,4 @@
-# OpenKB — `subpixel-mcp`
+# OpenKB — `subpixel`
 
 Direktori `.openkb/` mengikuti protokol **OpenKB (*Open Knowledge Base*)** — konvensi *directory-as-a-protocol* yang diinisiasi oleh `@sandikodev` sebagai jembatan konteks terstruktur antara **AI Agent** dan **Human Developer** langsung di dalam repositori.
 
