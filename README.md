@@ -16,7 +16,7 @@
 [![Protocol](https://img.shields.io/badge/Protocol-MCP_(stdio_%2F_Streamable_HTTP)-14b8a6?style=for-the-badge)](./docs/04-deterministic-input-and-mcp-spec.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6366f1?style=for-the-badge)](./LICENSE)
 
-[Mulai Membaca](#-kenapa-subpixel-mcp) • [Bisa Apa Saja?](#-bisa-apa-saja-nanti) • [Peta Literatur](#-peta-dokumen-riset--literatur-komunitas) • [Diskusi & Kontribusi](#-ikut-berdiskusi--berkontribusi)
+[Mulai Membaca](#-mengapa-subpixel-mcp) • [Bisa Apa Saja?](#-bisa-apa-saja-nanti) • [Peta Literatur](#-peta-dokumen-riset--literatur-komunitas) • [OpenKB & Evaluasi PoC](#-openkb--evaluasi-bertahap) • [Diskusi & Kontribusi](#-ikut-berdiskusi--berkontribusi)
 
 </div>
 
@@ -117,6 +117,17 @@ Untuk eksperimen PoC Fase 0–2 sebelum ekspansi backend lintas OS, riset awal d
 | [08-cross-platform-hal-and-redox.md](./docs/08-cross-platform-hal-and-redox.md) | Desain **Platform Abstraction Layer (PAL)**, *zero-config runtime probe*, *graceful degradation* lintas DE/WM/Windows/macOS, dan kesiapan target native Rust **Redox OS** |
 | [09-os-display-taxonomy-and-capability-matrix.md](./docs/09-os-display-taxonomy-and-capability-matrix.md) | Taksonomi 7 lapis (Kernel/Seat/Init/DM/Display/DE/WM), peta kata kunci presisi (`libseat`, `libei`/`reis`, `AccessKit`, `wscons`, `Smithay`), status porting *BSD & Redox OS, dan pohon keputusan probe |
 | [10-industry-landscape-domain-workflows-and-mcp-decoupling.md](./docs/10-industry-landscape-domain-workflows-and-mcp-decoupling.md) | Kajian strategis: memisahkan **Core Engine** dari **MCP Socket**, peta perbandingan industri (Claude Cowork, OpenAI CUA/Codex, Meta Muse, Manus, Antigravity), serta uji tekan workflow **marketing & marketplace** |
+
+---
+
+## OpenKB & Evaluasi Bertahap
+
+Repositori ini menerapkan protokol **[OpenKB (`.openkb/`)](./.openkb/README.md)** agar AI agent dan developer memiliki acuan bersama yang ringkas:
+
+- **[`.openkb/SHARED/poc-evaluation-gates.md`](./.openkb/SHARED/poc-evaluation-gates.md)** — Kriteria lulus (*stage gates*) bertahap Fase 0–4 dengan target metrik nyata.
+- **[`.openkb/SHARED/agentic-closed-loop.md`](./.openkb/SHARED/agentic-closed-loop.md)** — Blueprint 21+ peran agen dalam 5 Squad untuk membangun & menguji proyek secara *closed-loop*.
+- **[`.openkb/SHARED/decision-log.md`](./.openkb/SHARED/decision-log.md)**, **[`glossary.md`](./.openkb/SHARED/glossary.md)**, & **[`references.md`](./.openkb/SHARED/references.md)** — Konteks cepat untuk agen dan kontributor.
+- **Kebebasan Workflow Kontributor:** Simpan catatan pribadi secara lokal di `.openkb/PERSONAL/<username>/` (gitignored), **atau** bagikan workflow/evaluasi tim Anda secara publik di **orphan branch `openkb/<username>`** (contoh: [`openkb/sandikodev`](https://github.com/sandikodev/subpixel-mcp/tree/openkb/sandikodev)).
 
 ---
 

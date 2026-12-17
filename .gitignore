@@ -15,6 +15,9 @@ Thumbs.db
 *.log
 *.tmp
 
+# OpenKB personal notes (shared stays tracked, personal stays local or on orphan branch openkb/<username>)
+.openkb/PERSONAL/
+
 # Local datasets, raw frame dumps & secrets
 /datasets/
 /dumps/

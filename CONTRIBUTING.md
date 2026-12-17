@@ -29,16 +29,20 @@ Proyek ini masih berada di tahap **riset arsitektur & eksplorasi sistem (Fase 0)
 
 ## Alur Kontribusi
 
-1. **Fork** repositori ini dan buat branch baru dari `main`:
+1. **Baca konteks cepat di [`.openkb/SHARED/`](./.openkb/README.md)** (terutama `decision-log.md` dan `poc-evaluation-gates.md`).
+2. **Fork** repositori ini dan buat branch baru dari `main`:
    ```bash
    git checkout -b docs/topik-anda
    # atau untuk kode nantinya:
    git checkout -b feat/nama-fitur
    ```
-2. **Jaga kejelasan & kejujuran teknis:**
+3. **Opsional — Workflow & Evaluasi Anda Sendiri (`OpenKB`):**
+   - Catatan lokal pribadi bisa ditaruh di `.openkb/PERSONAL/<username>/` (otomatis ter-ignore).
+   - Jika ingin berbagi alur kerja agentic atau log evaluasi bertahap tim Anda kepada komunitas tanpa mengganggu riwayat `main`, Anda bebas mempublikasikannya di **orphan branch `openkb/<username>`** (lihat [`.openkb/TEMPLATE.md`](./.openkb/TEMPLATE.md)).
+4. **Jaga kejelasan & kejujuran teknis:**
    - Sertakan lingkungan uji (OS, kernel, compositor, GPU, versi crate) saat melaporkan benchmark atau perilaku protokol.
    - Jangan pernah menyertakan kredensial, token API, atau tangkapan layar sensitif ke dalam commit atau dataset contoh.
-3. **Buka Pull Request** dengan deskripsi singkat mengenai masalah yang diselesaikan, konteks riset terkait, dan cara memverifikasinya.
+5. **Buka Pull Request** dengan deskripsi singkat mengenai masalah yang diselesaikan, konteks riset terkait, dan cara memverifikasinya.
 
 ---
 
