@@ -47,22 +47,22 @@ Hampir semua sistem *computer use* hari ini memakai cara yang sama: ambil **scre
 | **Pipeline Frame** | Capture → Readback → Encode PNG → Base64 → Vision Tokens | Zero-copy DMA-BUF / `wl_shm` → Tile hash/delta → USSG + Latent Patch |
 | **Grounding Koordinat** | Estimasi visual probabilistik (sering meleset) | Deterministik dari compositor rect + AT-SPI2 extents + kontur byte |
 | **Pemodelan State** | Stateless per frame, foto ulang seluruh layar | Event-driven + delta tile + prediksi transisi state laten (JEPA) |
-| **Efisiensi Remote (`supergateway`)** | Berat (megabyte gambar per langkah) | Ringan (kilobyte JSON terstruktur, cocok untuk Streamable HTTP / SSE) |
+| **Efisiensi Remote / HTTP** | Berat (megabyte gambar per langkah) | Ringan (kilobyte JSON terstruktur, cocok untuk *Streamable HTTP* / *SSE*) |
 | **Verifikasi Aksi** | Harus screenshot ulang dan tanya VLM lagi | Cek energi prediksi $\hat{s}_{t+1}$ vs $s_{t+1}$ + byte delta region target |
 
 ---
 
 ## Bisa Apa Saja Nanti?
 
-Dirancang agar berguna baik langsung dari CLI lokal (**Antigravity CLI / `agy`**, **OpenCode**, **Claude**) maupun lewat jaringan/web dengan **[`supercorp-ai/supergateway`](https://github.com/supercorp-ai/supergateway)**:
+Dirancang sebagai server MCP mandiri yang dapat dipakai langsung dari agen CLI/IDE lokal (**Antigravity CLI / `agy`**, **OpenCode**, **Claude**) maupun diekspos secara aman ke klien jarak jauh melalui transport standar MCP (*Streamable HTTP* / *SSE*):
 
 - **Mengendalikan Aplikasi Non-Browser & Canvas:** Terminal (`kitty`, `foot`), TUI (`helix`, `tmux`), GTK/Qt/Electron, hingga layar **tanpa semantic tree** (`<canvas>`, Android *mirroring* `scrcpy`, VM/emulator `winemu`).
 - **Bekerja di Browser Asli Anda:** Langsung memakai profil Chrome yang sudah login dengan ekstensi, VPN, dan domain lokal—bukan headless browser kosong.
 - **QA & Monitoring Lintas-Window:** Mengklik di browser sambil memantau notifikasi `mako` dan log terminal dalam satu *Unified Screen Scene Graph*.
-- **Remote Workstation Assistant Hemat Token:** Melewati `supergateway` (`Streamable HTTP` / `SSE`) tanpa streaming video atau gambar penuh.
+- **Remote Workstation Assistant Hemat Token:** Berjalan di atas transport MCP jaringan (*Streamable HTTP* / *SSE*) tanpa streaming video atau gambar penuh.
 - **Reactive Waiting (`screen_wait_change`):** Menunggu perubahan byte nyata di region target daripada menebak `sleep`.
 
-> Baca penjelasan lengkap & contoh skenario di **[06 — Literatur Komunitas & Use Cases](./docs/06-use-cases-and-community-primer.md)** dan **[07 — Panduan Integrasi `supergateway` & Keamanan](./docs/07-integration-supergateway-and-security.md)**.
+> Baca penjelasan lengkap & contoh skenario di **[06 — Literatur Komunitas & Use Cases](./docs/06-use-cases-and-community-primer.md)** dan **[07 — Transport MCP, Deployment & Keamanan](./docs/07-transport-deployment-and-security.md)**.
 
 ---
 
@@ -92,7 +92,7 @@ Seluruh desain riset ini di-*grounding* pada workstation nyata berdaya rendah se
 | Dokumen | Fokus Bahasan |
 |---|---|
 | [06-use-cases-and-community-primer.md](./docs/06-use-cases-and-community-primer.md) | Literatur pengantar untuk komunitas: kritik pendekatan Screenshot+VLM, intuisi *Byte-First + Hybrid + JEPA*, skenario nyata, dan glosarium |
-| [07-integration-supergateway-and-security.md](./docs/07-integration-supergateway-and-security.md) | Pola koneksi lokal (`stdio` untuk `agy`/`opencode`) maupun remote/web via [`supercorp-ai/supergateway`](https://github.com/supercorp-ai/supergateway) (`Streamable HTTP` / `SSE`), kompatibilitas klien, dan *threat model* keamanan |
+| [07-transport-deployment-and-security.md](./docs/07-transport-deployment-and-security.md) | Transport native MCP (`stdio` & *Streamable HTTP*/*SSE* via `rmcp`), opsi bridge eksternal, *threat model*, dan guardrails keamanan host |
 
 ---
 

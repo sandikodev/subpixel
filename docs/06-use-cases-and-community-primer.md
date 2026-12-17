@@ -70,7 +70,7 @@ Alih-alih memperlakukan komputer seperti video yang terus difoto, `subpixel-mcp`
 
 ## 3. Goal Nyata: Apa Saja yang Bisa Dilakukan Pengguna?
 
-Dari perspektif pengguna akhir—baik yang menjalankan MCP ini di agen terminal lokal (seperti **Antigravity CLI**, **OpenCode**, **Claude**) maupun lewat **bridge jaringan (`supergateway`)**—arsitektur ini membuka lima kemampuan utama:
+Dari perspektif pengguna akhir—baik yang menjalankan MCP ini secara lokal di agen terminal (seperti **Antigravity CLI**, **OpenCode**, **Claude**) maupun melalui **transport jaringan MCP** ke klien jarak jauh—arsitektur ini membuka lima kemampuan utama:
 
 ### 3.1 Mengendalikan Aplikasi Non-Browser & Canvas yang Tak Tersentuh Playwright
 Alat otomasi web seperti Playwright atau Puppeteer hanya bekerja di dalam DOM browser. `subpixel-mcp` bekerja di level compositor dan buffer grafis OS, sehingga mampu mengoperasikan:
@@ -88,7 +88,7 @@ Agen dapat memantau beberapa window sekaligus dalam satu **USSG**:
 - Sekaligus membaca perubahan output di jendela terminal di sebelahnya—semuanya tanpa satu pun tangkapan layar PNG dikirim ke cloud.
 
 ### 3.4 *Remote Workstation Control* yang Hemat Bandwidth & Token
-Saat diekspos lewat gateway MCP jaringan seperti `supercorp-ai/supergateway`, data yang mengalir hanyalah **JSON USSG + ringkasan delta (kilobyte)** alih-alih streaming gambar atau Base64 PNG (megabyte). Ini membuat kontrol workstation dari klien jarak jauh/web terasa responsif bahkan pada koneksi terbatas dan perangkat keras ringan (seperti CPU dual-core hemat daya).
+Saat dijalankan di atas transport jaringan MCP (*Streamable HTTP* / *SSE*), data yang mengalir hanyalah **JSON USSG + ringkasan delta (kilobyte)** alih-alih streaming gambar atau Base64 PNG (megabyte). Ini membuat kontrol workstation dari klien jarak jauh terasa responsif bahkan pada koneksi terbatas dan perangkat keras ringan (seperti CPU dual-core hemat daya).
 
 ### 3.5 *Reactive Waiting* & *Self-Correction* Tanpa Polling Buta
 Agen tidak perlu menebak jeda waktu (`sleep 5s`). Lewat `screen_wait_change`, agen menunggu secara asinkron hingga byte pada region target benar-benar berubah. Setelah klik dilakukan, verifikasi lokal langsung mendeteksi apakah aksi menghasilkan:
@@ -133,5 +133,5 @@ Jika Anda baru bergabung atau ingin meneliti bagian spesifik:
 3. Baca [02-hybrid-structural-grounding.md](./02-hybrid-structural-grounding.md) untuk memahami rekonsiliasi koordinat dan USSG.
 4. Baca [03-jepa-decision-architecture.md](./03-jepa-decision-architecture.md) untuk desain arsitektur JEPA.
 5. Baca [04-deterministic-input-and-mcp-spec.md](./04-deterministic-input-and-mcp-spec.md) untuk spesifikasi tool MCP dan injeksi input.
-6. Baca [07-integration-supergateway-and-security.md](./07-integration-supergateway-and-security.md) untuk pola integrasi lokal, remote via `supergateway`, dan pengamanan sistem.
+6. Baca [07-transport-deployment-and-security.md](./07-transport-deployment-and-security.md) untuk transport MCP (`stdio` / *Streamable HTTP*), pola deployment, dan pengamanan sistem.
 7. Lihat [05-rust-crate-stack-and-research-roadmap.md](./05-rust-crate-stack-and-research-roadmap.md) untuk stack Rust dan eksperimen PoC.

@@ -17,7 +17,7 @@ body:
         - "03 — JEPA / V-JEPA Decision Framework"
         - "04 — Deterministic Input & MCP Spec"
         - "05 — Rust Stack & Build/Benchmark"
-        - "07 — Supergateway Integration & Security"
+        - "07 — Transport, Deployment & Security"
         - "Lintas Layer / Lainnya"
     validations:
       required: true

@@ -23,7 +23,7 @@ Proyek ini masih berada di tahap **riset arsitektur & eksplorasi sistem (Fase 0)
 2. **Benchmark Linearisasi DMA-BUF & GPU Tiling:** Data nyata performa `wl_shm` `copy_with_damage` vs detiling via Vulkan/GBM pada GPU Intel, AMD, dan NVIDIA.
 3. **Observasi AT-SPI2 Dunia Nyata:** Pemetaan quirk koordinat & *lazy accessibility init* pada Chrome, Firefox, Electron, Tauri, dan Qt/GTK di Wayland.
 4. **Riset UI-JEPA:** Desain representasi *dual-branch encoder*, skema *dataset transition logging* yang aman privasi, dan evaluasi model ringan (ONNX INT8 / Candle / Burn).
-5. **Keamanan `supergateway` & Remote Guardrails:** Masukan *threat modeling* untuk integrasi remote MCP yang aman.
+5. **Keamanan Transport & Host Guardrails:** Masukan *threat modeling* untuk eksekusi input deterministik dan isolasi transport MCP jarak jauh yang aman.
 
 ---
 
