@@ -1,0 +1,112 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = 'Zero-Screenshot, Byte-First, Hybrid-Semantic & JEPA-Driven Computer Use Engine in Rust.',
+} = Astro.props;
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<!doctype html>
+<html lang="id" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/jpeg" href={`${base}assets/mascot-logo.jpg`} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="antialiased selection:bg-amber-500/30 selection:text-amber-100">
+    <div class="subpixel-triad-bar h-1 w-full"></div>
+
+    <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#07090e]/85 backdrop-blur-md">
+      <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+        <a href={base} class="flex items-center gap-3 group">
+          <img
+            src={`${base}assets/mascot-logo.jpg`}
+            alt="Pixi mascot"
+            class="h-9 w-9 rounded-xl border border-slate-700/80 object-cover shadow-md transition-transform group-hover:scale-105"
+          />
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-display text-lg font-bold tracking-tight text-white">subpixel</span>
+              <span class="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] font-medium text-amber-300">
+                Phase 0 Research
+              </span>
+            </div>
+            <p class="hidden text-xs text-slate-400 sm:block">
+              Byte-First • Hybrid USSG • JEPA-Guided Computer Use
+            </p>
+          </div>
+        </a>
+
+        <nav class="flex items-center gap-2 sm:gap-5 text-sm font-medium text-slate-300">
+          <a href={`${base}#architecture`} class="hidden hover:text-white md:inline-block">Arsitektur</a>
+          <a href={`${base}#cross-os`} class="hidden hover:text-white md:inline-block">Lintas OS</a>
+          <a href={`${base}docs/`} class="rounded-lg px-2.5 py-1.5 hover:bg-slate-800/70 hover:text-white">
+            Dokumentasi
+          </a>
+          <a
+            href="https://github.com/sandikodev/subpixel/discussions"
+            target="_blank"
+            rel="noreferrer"
+            class="hidden rounded-lg px-2.5 py-1.5 text-teal-300 hover:bg-teal-500/10 sm:inline-block"
+          >
+            Diskusi
+          </a>
+          <a
+            href="https://github.com/sandikodev/subpixel"
+            target="_blank"
+            rel="noreferrer"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:border-orange-400/60 hover:bg-slate-800"
+          >
+            GitHub
+            <span class="text-orange-400">↗</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="mt-20 border-t border-slate-800/80 bg-[#06080c] py-10">
+      <div class="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+        <div class="flex items-center gap-3">
+          <img
+            src={`${base}assets/mascot-logo.jpg`}
+            alt="Pixi"
+            class="h-10 w-10 rounded-xl border border-slate-800 object-cover"
+          />
+          <div>
+            <p class="font-display text-sm font-bold text-white">subpixel</p>
+            <p class="text-xs text-slate-400">
+              Dirilis di bawah Lisensi MIT • Diinisiasi oleh{' '}
+              <a href="https://github.com/sandikodev" class="text-teal-300 hover:underline">@sandikodev</a>
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-4 text-xs text-slate-400">
+          <a href={`${base}docs/06-use-cases-and-community-primer/`} class="hover:text-white">Primer Komunitas</a>
+          <a href={`${base}docs/08-cross-platform-hal-and-redox/`} class="hover:text-white">PAL & Redox OS</a>
+          <a href={`${base}docs/11-poc-evaluation-gates/`} class="hover:text-white">PoC Stage Gates</a>
+          <a href="https://github.com/sandikodev/subpixel/tree/openkb/sandikodev" class="hover:text-white">OpenKB</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

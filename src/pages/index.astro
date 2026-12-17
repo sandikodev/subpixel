@@ -1,0 +1,462 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const allDocs = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
+
+const layers = [
+  {
+    id: 'layer-1',
+    num: '01',
+    label: 'Byte Buffer Acquisition',
+    subtitle: 'Zero-Screenshot • Damage-Driven',
+    accent: 'text-orange-400 border-orange-500/40 bg-orange-500/10',
+    summary:
+      'Membaca linear byte buffer langsung dari GPU/compositor (DMA-BUF, Wayland screencopy, PipeWire, XShm, DXGI Desktop Duplication, ScreenCaptureKit, atau scheme display:/orbital: Redox OS). Hanya memproses tile 16×16 yang berubah.',
+    payload: `{
+  "frame_seq": 1042,
+  "damage_rects": [[600, 412, 128, 52]],
+  "dirty_tiles": 14,
+  "hash_latency_ms": 1.4,
+  "candidate_boxes": [{ "rect": [612, 420, 96, 36], "contrast": 0.91 }]
+}`,
+  },
+  {
+    id: 'layer-2',
+    num: '02',
+    label: 'Hybrid Structural Grounding',
+    subtitle: 'USSG • Graceful Degradation',
+    accent: 'text-teal-300 border-teal-500/40 bg-teal-500/10',
+    summary:
+      'Menggabungkan metadata opsional WM/Compositor (WindowTreeSource) dan pohon aksesibilitas (AT-SPI2 / AccessKit / IUIAutomation / AXUIElement) dengan kontur byte buffer menjadi Unified Screen Scene Graph (USSG). Tetap jalan walau pohon aksesibilitas kosong.',
+    payload: `{
+  "active_window": { "app_id": "chrome", "rect": [0, 33, 1366, 735] },
+  "overlays": [{ "namespace": "waybar", "rect": [0, 0, 1366, 33] }],
+  "nodes": [{
+    "uid": "n_84a1", "source": "hybrid(atspi+byte)",
+    "role": "push_button", "label": "Submit",
+    "center": [660, 438], "confidence": 0.98
+  }]
+}`,
+  },
+  {
+    id: 'layer-3',
+    num: '03',
+    label: 'JEPA / V-JEPA Decision',
+    subtitle: 'Latent Prediction • No Pixel Gen',
+    accent: 'text-amber-300 border-amber-500/40 bg-amber-500/10',
+    summary:
+      'Dual-Branch Encoder memetakan graf USSG + raw byte patch ke ruang laten s_t. Predictor P(s_t, a_t) → ŝ_{t+1} mengurutkan kandidat aksi sebelum eksekusi dan mendeteksi no-op atau popup error pasca-aksi melalui jarak energi.',
+    payload: `{
+  "action": { "uid": "n_84a1", "kind": "click" },
+  "predicted_transition": "form_submit_ack",
+  "energy_error": 0.041,
+  "verdict": "EXPECTED_TRANSITION"
+}`,
+  },
+  {
+    id: 'layer-4',
+    num: '04',
+    label: 'Deterministic Input & Harnesses',
+    subtitle: 'Core Engine ≠ MCP Socket',
+    accent: 'text-sky-300 border-sky-500/40 bg-sky-500/10',
+    summary:
+      'Eksekusi koordinat eksak via InputSink (virtual-pointer, libei/reis, XTest, SendInput, CGEvent, Redox inputd) dengan guardrails Protected Windows & hardware kill-switch. Core engine berdiri independen dengan subpixel-mcp sebagai adapter MCP pertama.',
+    payload: `{
+  "tool": "input_pointer",
+  "args": { "kind": "click", "x": 660, "y": 438, "verify": true },
+  "result": { "status": "state_changed", "verify_ms": 42, "payload_bytes": 412 }
+}`,
+  },
+];
+
+const osMatrix = [
+  {
+    stack: 'Unix • Wayland Direct',
+    examples: 'Sway, Hyprland, labwc, COSMIC (Linux, FreeBSD, OpenBSD)',
+    frame: 'ext-image-copy-capture-v1 / wlr-screencopy / DMA-BUF',
+    semantic: 'AT-SPI2 (zbus) + AccessKit',
+    input: 'wlr-virtual-pointer / virtual-keyboard',
+  },
+  {
+    stack: 'Unix • Wayland Portal',
+    examples: 'GNOME (Mutter), KDE Plasma (KWin), sandboxed sessions',
+    frame: 'xdg-desktop-portal + PipeWire (VideoDamage)',
+    semantic: 'AT-SPI2 (zbus)',
+    input: 'libei / reis (RemoteDesktop) / uinput',
+  },
+  {
+    stack: 'Unix • X11 Unified',
+    examples: 'i3, bspwm, dwm, Openbox, XFCE, MATE, OpenBSD Xenocara',
+    frame: 'XShmGetImage (MIT-SHM) + XDamage',
+    semantic: 'AT-SPI2 (EWMH window tree)',
+    input: 'XTest',
+  },
+  {
+    stack: 'Windows 10 / 11',
+    examples: 'DWM (dwm.exe) + Win32',
+    frame: 'DXGI Desktop Duplication (GetFrameDirtyRects)',
+    semantic: 'UI Automation (IUIAutomation)',
+    input: 'Win32 SendInput',
+  },
+  {
+    stack: 'macOS',
+    examples: 'WindowServer / Quartz Compositor',
+    frame: 'ScreenCaptureKit (IOSurface zero-copy)',
+    semantic: 'AXUIElement / NSAccessibility',
+    input: 'CGEventPost',
+  },
+  {
+    stack: 'Redox OS (Native Rust)',
+    examples: 'Orbital Compositor + vesad / virtio-gpud',
+    frame: 'Scheme display: / orbital: linear framebuffer',
+    semantic: 'Graceful fallback Byte + JEPA',
+    input: 'inputd / Orbital synthetic scheme',
+  },
+];
+---
+
+<BaseLayout title="subpixel — Zero-Screenshot, Byte-First & JEPA-Guided Computer Use Engine">
+  <!-- HERO SECTION -->
+  <section class="relative overflow-hidden pt-12 pb-16 sm:pt-16 lg:pt-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid items-center gap-12 lg:grid-cols-12">
+        <div class="lg:col-span-6">
+          <div class="mb-5 inline-flex items-center gap-2.5 rounded-full border border-slate-700/80 bg-slate-900/90 px-3.5 py-1.5 text-xs text-slate-300">
+            <span class="flex gap-1">
+              <span class="h-2 w-2 rounded-full bg-[#ff6b4a]"></span>
+              <span class="h-2 w-2 rounded-full bg-[#2dd4bf]"></span>
+              <span class="h-2 w-2 rounded-full bg-[#38bdf8]"></span>
+            </span>
+            <span>Rust Engine • Open Research • MIT Licensed</span>
+          </div>
+
+          <h1 class="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl lg:leading-[1.06]">
+            Computer Use
+            <span class="bg-gradient-to-r from-[#ff6b4a] via-[#f59e0b] to-[#2dd4bf] bg-clip-text text-transparent">
+              Tanpa Screenshot.
+            </span>
+          </h1>
+
+          <p class="mt-6 text-base leading-relaxed text-slate-300 sm:text-lg">
+            Alih-alih memfoto layar berulang-ulang ke PNG lalu menyuruh VLM menebak koordinat pixel,
+            <strong class="text-white">subpixel</strong> turun ke layer grafis OS untuk membaca
+            <span class="text-amber-300">byte delta layar</span>, menggabungkannya dengan struktur window &amp; aksesibilitas menjadi
+            <span class="text-teal-300">USSG</span>, dan memandu keputusan lewat <span class="text-sky-300">JEPA</span>.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3.5">
+            <a
+              href={`${base}docs/06-use-cases-and-community-primer/`}
+              class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#ff6b4a] to-[#f59e0b] px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-orange-500/20 transition hover:brightness-110"
+            >
+              Pelajari Konsepnya
+              <span>→</span>
+            </a>
+            <a
+              href={`${base}docs/`}
+              class="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/90 px-5 py-3 text-sm font-semibold text-white transition hover:border-teal-400/50 hover:bg-slate-800"
+            >
+              Baca 12 Dokumen Riset
+            </a>
+            <a
+              href="https://github.com/sandikodev/subpixel/discussions"
+              target="_blank"
+              rel="noreferrer"
+              class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-teal-300 hover:text-teal-200"
+            >
+              Gabung Diskusi ↗
+            </a>
+          </div>
+
+          <div class="mt-10 grid grid-cols-3 gap-4 border-t border-slate-800/90 pt-6">
+            <div>
+              <p class="font-mono text-xl font-bold text-white sm:text-2xl">&lt; 2 ms</p>
+              <p class="mt-0.5 text-xs text-slate-400">Target tile-delta 16×16</p>
+            </div>
+            <div>
+              <p class="font-mono text-xl font-bold text-teal-300 sm:text-2xl">0 PNG</p>
+              <p class="mt-0.5 text-xs text-slate-400">Payload JSON KB-scale</p>
+            </div>
+            <div>
+              <p class="font-mono text-xl font-bold text-amber-300 sm:text-2xl">4 Traits</p>
+              <p class="mt-0.5 text-xs text-slate-400">Linux, BSD, Win, Mac, Redox</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6">
+          <div class="relative rounded-2xl border border-slate-800 bg-slate-950/90 p-2 shadow-2xl shadow-black/60">
+            <img
+              src={`${base}assets/hero-banner.jpg`}
+              alt="Pixi mascot inspecting stacked RGB subpixel matrices, UI wireframe graph, and JEPA prediction lattice"
+              class="w-full rounded-xl object-cover"
+            />
+            <div class="mt-3 flex items-center justify-between px-2 pb-1 text-xs text-slate-400">
+              <span class="font-mono">Pixi • Maskot Resmi subpixel</span>
+              <span class="font-mono text-teal-300">Byte Matrix → USSG → JEPA → Cursor</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARADIGM COMPARISON VISUAL -->
+  <section class="border-y border-slate-800/80 bg-[#0b0f18]/75 py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid items-center gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-6">
+          <img
+            src={`${base}assets/paradigm-comparison.jpg`}
+            alt="Comparison between classic screenshot VLM loop and subpixel structured byte-first engine"
+            class="w-full rounded-2xl border border-slate-800 shadow-xl"
+          />
+        </div>
+        <div class="lg:col-span-6 space-y-5">
+          <span class="font-mono text-xs uppercase tracking-widest text-orange-400">Paradigm Shift</span>
+          <h2 class="font-display text-3xl font-bold text-white sm:text-4xl">
+            Bukan Sekadar “MCP Screenshot”
+          </h2>
+          <p class="text-slate-300 leading-relaxed">
+            Industri hari ini terbagi antara <strong class="text-white">Screenshot-VLM</strong> (Claude Cowork, OpenAI CUA) yang mahal di token gambar dan rawan meleset di tabel padat, atau <strong class="text-white">Browser CDP-Only</strong> (ekstensi/DevTools) yang lumpuh di luar browser.
+          </p>
+          <p class="text-slate-300 leading-relaxed">
+            <strong class="text-white">subpixel</strong> memisahkan <em>core perception &amp; actuation engine</em> dari socket harness-nya. <code class="font-mono text-amber-300">subpixel-mcp</code> hanyalah adapter MCP pertama—sementara mesinnya siap melayani CLI, daemon IPC, SDK, hingga workflow non-developer seperti operasional Seller Center, Ads Manager, dan aplikasi mobile via <code class="font-mono text-teal-300">scrcpy</code>.
+          </p>
+          <div class="pt-2">
+            <a
+              href={`${base}docs/10-industry-landscape-domain-workflows-and-mcp-decoupling/`}
+              class="inline-flex items-center gap-2 font-mono text-xs font-semibold text-teal-300 hover:text-teal-200"
+            >
+              Baca Kajian Lanskap Industri &amp; Dekoupling MCP →
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE 4-LAYER ARCHITECTURE INSPECTOR -->
+  <section id="architecture" class="py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl">
+        <span class="font-mono text-xs uppercase tracking-widest text-teal-300">4-Layer Engine Pipeline</span>
+        <h2 class="mt-2 font-display text-3xl font-bold text-white sm:text-4xl">
+          Dari Raw Buffer Menjadi Keputusan Deterministik
+        </h2>
+        <p class="mt-3 text-slate-400">
+          Pilih layer di bawah untuk melihat tanggung jawab arsitektur dan contoh struktur data yang mengalir—tanpa mengirim frame gambar ke LLM.
+        </p>
+      </div>
+
+      <div class="mt-10 grid gap-6 lg:grid-cols-12">
+        <div class="space-y-3 lg:col-span-5" id="layer-tabs">
+          {layers.map((layer, idx) => (
+            <button
+              type="button"
+              data-layer-btn={layer.id}
+              class={`w-full rounded-2xl border p-4 text-left transition ${
+                idx === 0
+                  ? 'border-orange-500/60 bg-slate-900 shadow-lg shadow-orange-500/10'
+                  : 'border-slate-800 bg-slate-900/40 hover:border-slate-700 hover:bg-slate-900/70'
+              }`}
+            >
+              <div class="flex items-center justify-between">
+                <span class={`rounded-md border px-2 py-0.5 font-mono text-xs font-semibold ${layer.accent}`}>
+                  Layer {layer.num}
+                </span>
+                <span class="font-mono text-[11px] text-slate-400">{layer.subtitle}</span>
+              </div>
+              <h3 class="mt-2.5 font-display text-lg font-bold text-white">{layer.label}</h3>
+            </button>
+          ))}
+        </div>
+
+        <div class="lg:col-span-7">
+          {layers.map((layer, idx) => (
+            <div
+              data-layer-panel={layer.id}
+              class={`${idx === 0 ? 'block' : 'hidden'} h-full rounded-2xl border border-slate-800 bg-[#0b0f17] p-6 shadow-xl`}
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
+                <div>
+                  <span class="font-mono text-xs text-slate-400">{layer.subtitle}</span>
+                  <h3 class="font-display text-2xl font-bold text-white">
+                    {layer.num} — {layer.label}
+                  </h3>
+                </div>
+                <a
+                  href={`${base}docs/0${idx + 1}-${
+                    idx === 0
+                      ? 'graphics-and-buffer-layer'
+                      : idx === 1
+                        ? 'hybrid-structural-grounding'
+                        : idx === 2
+                          ? 'jepa-decision-architecture'
+                          : 'deterministic-input-and-mcp-spec'
+                  }/`}
+                  class="rounded-lg border border-slate-700 px-3 py-1.5 font-mono text-xs text-teal-300 hover:border-teal-400/50"
+                >
+                  Baca Spec {layer.num} →
+                </a>
+              </div>
+
+              <p class="mt-4 leading-relaxed text-slate-300">{layer.summary}</p>
+
+              <div class="mt-5">
+                <div class="mb-2 flex items-center justify-between font-mono text-[11px] text-slate-400">
+                  <span>STRUCTURED OUTPUT SAMPLE</span>
+                  <span class="text-teal-300">JSON / Zero-PNG</span>
+                </div>
+                <pre class="overflow-x-auto rounded-xl border border-slate-800 bg-[#07090e] p-4 font-mono text-xs leading-relaxed text-amber-200"><code>{layer.payload}</code></pre>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CROSS-PLATFORM PAL & REDOX OS -->
+  <section id="cross-os" class="border-y border-slate-800/80 bg-[#0b0f18]/75 py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-amber-300">Zero-Config Auto-Probe &amp; PAL</span>
+          <h2 class="mt-2 font-display text-3xl font-bold text-white">
+            Lintas OS, Lintas DE/WM, Hingga Redox OS
+          </h2>
+          <p class="mt-2 max-w-2xl text-slate-400">
+            Tidak ada config manual untuk distro, init, atau WM. <code class="font-mono text-amber-300">subpixel-core</code> (~80% kode inti) adalah pure Rust tanpa C FFI, mem-probe soket &amp; API saat startup dengan <em>graceful degradation</em>.
+          </p>
+        </div>
+        <a
+          href={`${base}docs/09-os-display-taxonomy-and-capability-matrix/`}
+          class="font-mono text-xs font-semibold text-teal-300 hover:underline"
+        >
+          Lihat Taksonomi 7 Lapis →
+        </a>
+      </div>
+
+      <div class="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {osMatrix.map((row) => (
+          <div class="rounded-2xl border border-slate-800 bg-[#07090e]/90 p-5 transition hover:border-slate-700">
+            <h3 class="font-display text-base font-bold text-white">{row.stack}</h3>
+            <p class="mt-1 text-xs text-slate-400">{row.examples}</p>
+            <dl class="mt-4 space-y-2 border-t border-slate-800/80 pt-3 font-mono text-[11px]">
+              <div>
+                <dt class="text-slate-500">FrameSource</dt>
+                <dd class="text-orange-300">{row.frame}</dd>
+              </div>
+              <div>
+                <dt class="text-slate-500">SemanticTreeSource</dt>
+                <dd class="text-teal-300">{row.semantic}</dd>
+              </div>
+              <div>
+                <dt class="text-slate-500">InputSink</dt>
+                <dd class="text-sky-300">{row.input}</dd>
+              </div>
+            </dl>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ALL DOCUMENTS CATALOG -->
+  <section class="py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-sky-300">Open Research &amp; OpenKB</span>
+          <h2 class="mt-2 font-display text-3xl font-bold text-white">Peta Lengkap Literatur &amp; Evaluasi</h2>
+        </div>
+        <a href={`${base}docs/`} class="font-mono text-xs font-semibold text-teal-300 hover:underline">
+          Buka Indeks Dokumentasi →
+        </a>
+      </div>
+
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {allDocs.map((doc) => (
+          <a
+            href={`${base}docs/${doc.id}/`}
+            class="group flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/45 p-5 transition hover:border-teal-400/50 hover:bg-slate-900/80"
+          >
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="rounded-md border border-slate-700 bg-slate-800/80 px-2 py-0.5 font-mono text-[10px] text-amber-300">
+                  {doc.data.badge ?? doc.data.section}
+                </span>
+                <span class="font-mono text-xs text-slate-500 group-hover:text-teal-300">↗</span>
+              </div>
+              <h3 class="mt-3 font-display text-base font-bold text-white group-hover:text-teal-200">
+                {doc.data.title}
+              </h3>
+              <p class="mt-2 text-xs leading-relaxed text-slate-400">{doc.data.description}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- COMMUNITY CTA -->
+  <section class="pb-8">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="relative overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900 via-[#0d121d] to-slate-950 p-8 sm:p-12">
+        <div class="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
+          <div class="max-w-2xl">
+            <h2 class="font-display text-2xl font-bold text-white sm:text-3xl">
+              Ikut Membangun Generasi Baru *Computer Use*
+            </h2>
+            <p class="mt-3 text-slate-300">
+              Terbuka untuk peneliti JEPA/ML, engineer Rust/Wayland/Windows/macOS/Redox OS, hingga praktisi otomasi nyata. Diskusikan ide di GitHub Discussions atau bagikan workflow eksperimen Anda via orphan branch <code class="font-mono text-amber-300">openkb/&lt;username&gt;</code>.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <a
+              href="https://github.com/sandikodev/subpixel/discussions"
+              target="_blank"
+              rel="noreferrer"
+              class="rounded-xl bg-teal-400 px-5 py-3 text-sm font-bold text-slate-950 transition hover:bg-teal-300"
+            >
+              Mulai Diskusi
+            </a>
+            <a
+              href="https://github.com/sandikodev/subpixel/blob/main/CONTRIBUTING.md"
+              target="_blank"
+              rel="noreferrer"
+              class="rounded-xl border border-slate-700 bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:border-slate-500"
+            >
+              Panduan Kontribusi
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    const buttons = document.querySelectorAll('[data-layer-btn]');
+    const panels = document.querySelectorAll('[data-layer-panel]');
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-layer-btn');
+        buttons.forEach((b) => {
+          const active = b.getAttribute('data-layer-btn') === target;
+          b.className = `w-full rounded-2xl border p-4 text-left transition ${
+            active
+              ? 'border-orange-500/60 bg-slate-900 shadow-lg shadow-orange-500/10'
+              : 'border-slate-800 bg-slate-900/40 hover:border-slate-700 hover:bg-slate-900/70'
+          }`;
+        });
+        panels.forEach((p) => {
+          p.classList.toggle('hidden', p.getAttribute('data-layer-panel') !== target);
+          p.classList.toggle('block', p.getAttribute('data-layer-panel') === target);
+        });
+      });
+    });
+  </script>
+</BaseLayout>
