@@ -22,9 +22,11 @@ Gunakan skill ini saat pengguna meminta menjalankan siklus pengembangan otomatis
 Panggil tool `run_workflow` dengan:
 - `ScriptPath`: `/home/dev/projects/personal/subpixel/.openkb/PERSONAL/sandikodev/agy-harness/workflows/closed_loop_gate.py`
 - `Description`: `"Run subpixel closed-loop Gate verification"`
+- `Cwd`: `/home/dev/projects/personal/subpixel`
 - `Args`:
   ```json
   {
+    "repo_root": "/home/dev/projects/personal/subpixel",
     "gate": 0,
     "goal": "Implement and verify Gate 0 Wayland probe, linear wl_shm read, and 16x16 tile hash benchmark",
     "max_iterations": 3,
