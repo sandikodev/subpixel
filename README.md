@@ -126,6 +126,7 @@ Repositori ini menerapkan protokol **[OpenKB (`.openkb/`)](./.openkb/README.md)*
 
 - **[`.openkb/SHARED/poc-evaluation-gates.md`](./.openkb/SHARED/poc-evaluation-gates.md)** — Kriteria lulus (*stage gates*) bertahap Fase 0–4 dengan target metrik nyata.
 - **[`.openkb/SHARED/agentic-closed-loop.md`](./.openkb/SHARED/agentic-closed-loop.md)** — Blueprint 21+ peran agen dalam 5 Squad untuk membangun & menguji proyek secara *closed-loop*.
+- **[`workflows/README.md`](./workflows/README.md)** — Program *closed-loop* siap pakai untuk **Antigravity CLI (`agy`)**: [`workflows/closed_loop_gate.py`](./workflows/closed_loop_gate.py) (`run_workflow`), skill [`.agents/skills/subpixel-closed-loop/`](./.agents/skills/subpixel-closed-loop/SKILL.md), dan [`scripts/agy-closed-loop.sh`](./scripts/agy-closed-loop.sh).
 - **[`.openkb/SHARED/decision-log.md`](./.openkb/SHARED/decision-log.md)**, **[`glossary.md`](./.openkb/SHARED/glossary.md)**, & **[`references.md`](./.openkb/SHARED/references.md)** — Konteks cepat untuk agen dan kontributor.
 - **Kebebasan Workflow Kontributor:** Simpan catatan pribadi secara lokal di `.openkb/PERSONAL/<username>/` (gitignored), **atau** bagikan workflow/evaluasi tim Anda secara publik di **orphan branch `openkb/<username>`** (contoh: [`openkb/sandikodev`](https://github.com/sandikodev/subpixel-mcp/tree/openkb/sandikodev)).
 

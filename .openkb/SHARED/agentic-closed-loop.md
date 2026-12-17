@@ -88,3 +88,12 @@ Banyak agen LLM dapat bekerja paralel menulis kode di cloud, **tetapi eksekusi l
         ▼
 [5] Merge ke main + jepa-pipeline-agent mengarsipkan trace dataset transisi
 ```
+
+---
+
+## 4. Program Eksekusi Nyata untuk `agy` (Antigravity CLI)
+
+Topologi di atas sudah diwujudkan menjadi program *closed-loop* yang dapat langsung dijalankan di repo ini:
+- **In-Session Multi-Agent Workflow (`run_workflow`):** [`workflows/closed_loop_gate.py`](../../workflows/closed_loop_gate.py) (dipicu otomatis lewat skill [`.agents/skills/subpixel-closed-loop/SKILL.md`](../../.agents/skills/subpixel-closed-loop/SKILL.md))
+- **Headless CLI Runner (`agy --print`):** [`scripts/agy-closed-loop.sh`](../../scripts/agy-closed-loop.sh) + [`scripts/gate-verdict.schema.json`](../../scripts/gate-verdict.schema.json)
+- **Panduan Pemakaian:** [`workflows/README.md`](../../workflows/README.md)
