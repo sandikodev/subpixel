@@ -1,0 +1,26 @@
+[package]
+name = "subpixel-backend-unix"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Shared Unix (Linux/*BSD) Wayland, SwayIPC, AT-SPI2, and virtual-input backend for subpixel"
+
+[dependencies]
+memmap2 = "0.9.12"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+subpixel-core = { path = "../subpixel-core" }
+wayland-client = "0.31.15"
+wayland-protocols = { version = "0.32.13", features = ["client", "staging"] }
+wayland-protocols-misc = { version = "0.3.12", features = ["client"] }
+wayland-protocols-wlr = { version = "0.3.12", features = ["client"] }
+zbus = { version = "6.7.0", default-features = false, features = ["default-rt", "proxy"] }
+
+[[bin]]
+name = "gate0-probe"
+path = "src/bin/gate0_probe.rs"
+
+[[bin]]
+name = "gate1-ussg"
+path = "src/bin/gate1_ussg.rs"

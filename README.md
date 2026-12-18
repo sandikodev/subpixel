@@ -11,7 +11,7 @@
 **Zero-Screenshot, Byte-First, Hybrid-Semantic & JEPA-Driven *Computer Use* Engine (Rust)**
 *(dengan `subpixel-mcp` sebagai adapter MCP pertama; mendukung `stdio`, `Streamable HTTP`, Daemon IPC, CLI, maupun SDK)*
 
-[![Phase](https://img.shields.io/badge/Stage-Research_%26_Architecture_(Phase_0)-f59e0b?style=for-the-badge)](./docs/05-rust-crate-stack-and-research-roadmap.md)
+[![Phase](https://img.shields.io/badge/Stage-PoC_Working_(Gate_0--3_Verified)-10b981?style=for-the-badge)](./.openkb/SHARED/poc-evaluation-gates.md)
 [![Language](https://img.shields.io/badge/Target_Stack-Rust_%7C_Linux_%7C_Windows_%7C_macOS_%7C_Redox_OS-ea580c?style=for-the-badge)](./docs/08-cross-platform-hal-and-redox.md)
 [![Protocol](https://img.shields.io/badge/Adapter-MCP_(stdio_%2F_Streamable_HTTP)-14b8a6?style=for-the-badge)](./docs/04-deterministic-input-and-mcp-spec.md)
 [![Docs](https://img.shields.io/badge/Website-sandikodev.github.io%2Fsubpixel-38bdf8?style=for-the-badge)](https://sandikodev.github.io/subpixel/)
@@ -85,6 +85,30 @@ Saat startup, *runtime capability probe* mendeteksi backend yang tersedia dan me
 | **Redox OS** *(Native Rust)* | Scheme **`display:` / `orbital:`** (`vesad`, `virtio-gpud`) | Handle window **Orbital** | Fallback murni Byte + JEPA *(atau scheme inspeksi)* | Daemon **`inputd`** / **Orbital** scheme |
 
 > Selengkapnya di **[08 — Cross-Platform PAL, Zero-Config Discovery & Redox OS](./docs/08-cross-platform-hal-and-redox.md)** dan **[09 — Taksonomi OS/Display & Peta Kata Kunci](./docs/09-os-display-taxonomy-and-capability-matrix.md)**.
+
+---
+
+## Quick Start PoC (`crates/` Workspace)
+
+Repositori sudah memiliki implementasi awal **`subpixel-core`**, **`subpixel-backend-unix`**, dan **`subpixel-mcp`** yang terverifikasi di host referensi (`enigma` / SwayFX `0.5.3`, median tile-hash `1.045 ms`, grounding USSG `11.10 ms` / `3.2 KB`, klik→verifikasi `54.2 ms` di headless Sway + GTK3):
+
+```bash
+# 1. Unit tests core (OS-agnostic)
+cargo test --workspace
+
+# 2. Gate 0: Wayland globals probe + capture wl_shm linear + benchmark 4.128 tile 16x16
+cargo run --release -p subpixel-backend-unix --bin gate0-probe
+
+# 3. Gate 1: Hybrid USSG (SwayIPC + AT-SPI2 + Byte Segmentation) & uji degradasi halus
+cargo run --release -p subpixel-backend-unix --bin gate1-ussg
+SUBPIXEL_SEMANTIC_BACKEND=none cargo run --release -p subpixel-backend-unix --bin gate1-ussg
+
+# 4. Gate 2 & 3: Jalankan MCP Server (stdio / loopback Streamable HTTP) & uji E2E headless Sway
+cargo build --release -p subpixel-mcp
+./target/release/subpixel-mcp --transport stdio
+./target/release/subpixel-mcp --transport streamable-http --listen 127.0.0.1:8787
+python3 crates/subpixel-mcp/tests/e2e_headless_sway.py
+```
 
 ---
 

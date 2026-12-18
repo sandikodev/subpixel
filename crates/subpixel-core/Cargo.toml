@@ -1,0 +1,10 @@
+[package]
+name = "subpixel-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Pure-Rust OS-agnostic core for zero-screenshot byte-delta, USSG, PAL traits, and JEPA interfaces"
+
+[dependencies]
+serde = { version = "1.0.230", features = ["derive"] }
