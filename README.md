@@ -88,26 +88,56 @@ Saat startup, *runtime capability probe* mendeteksi backend yang tersedia dan me
 
 ---
 
-## Quick Start PoC (`crates/` Workspace)
+## Quick Start & Pasang di Agent Harness Anda
 
-Repositori sudah memiliki implementasi awal **`subpixel-core`**, **`subpixel-backend-unix`**, dan **`subpixel-mcp`** yang terverifikasi di host referensi (`enigma` / SwayFX `0.5.3`, median tile-hash `1.045 ms`, grounding USSG `11.10 ms` / `3.2 KB`, klik→verifikasi `54.2 ms` di headless Sway + GTK3):
+Repositori memiliki **`subpixel-core`**, **`subpixel-backend-unix`** (auto-probe **Sway/SwayFX**, **Hyprland**, & compositor **wlroots** via `zwlr_foreign_toplevel_manager_v1` + `AT-SPI2`), dan **`subpixel-mcp`** yang terverifikasi nyata di `enigma` (median tile-hash `1.045 ms`, grounding USSG `11.10 ms` / `3.2 KB`, klik→verifikasi `54.2 ms` di headless Sway + GTK3, protokol MCP `2025-03-26` / `2024-11-05`).
+
+### 1. Build & Pasang ke `~/.local/bin`
 
 ```bash
-# 1. Unit tests core (OS-agnostic)
-cargo test --workspace
+git clone https://github.com/sandikodev/subpixel.git
+cd subpixel
+./scripts/install.sh
+```
 
-# 2. Gate 0: Wayland globals probe + capture wl_shm linear + benchmark 4.128 tile 16x16
-cargo run --release -p subpixel-backend-unix --bin gate0-probe
+`install.sh` otomatis membangun binary `--release`, memasangnya ke `~/.local/bin/subpixel-mcp`, menjalankan **`subpixel-mcp doctor`**, lalu mencetak konfigurasi siap pakai untuk harness Anda.
 
-# 3. Gate 1: Hybrid USSG (SwayIPC + AT-SPI2 + Byte Segmentation) & uji degradasi halus
-cargo run --release -p subpixel-backend-unix --bin gate1-ussg
-SUBPIXEL_SEMANTIC_BACKEND=none cargo run --release -p subpixel-backend-unix --bin gate1-ussg
+### 2. Cek Kesiapan Host (`doctor`) & Inspeksi 1-Shot (`observe`)
 
-# 4. Gate 2 & 3: Jalankan MCP Server (stdio / loopback Streamable HTTP) & uji E2E headless Sway
-cargo build --release -p subpixel-mcp
-./target/release/subpixel-mcp --transport stdio
-./target/release/subpixel-mcp --transport streamable-http --listen 127.0.0.1:8787
-python3 crates/subpixel-mcp/tests/e2e_headless_sway.py
+```bash
+subpixel-mcp doctor          # Verifikasi FrameSource, WindowTreeSource, AT-SPI2, InputSink
+subpixel-mcp observe         # Lihat snapshot USSG JSON langsung tanpa PNG
+subpixel-mcp setup --client all
+```
+
+### 3. Daftarkan ke Agent Harness
+
+| Agent Harness | Perintah / Konfigurasi (`stdio` Lokal) |
+|---|---|
+| **Antigravity CLI (`agy`)** | `agy mcp add subpixel ~/.local/bin/subpixel-mcp` |
+| **OpenAI Codex CLI** | `codex mcp add subpixel -- ~/.local/bin/subpixel-mcp` |
+| **OpenCode** (`~/.config/opencode/opencode.json`) | `"mcp": { "subpixel": { "type": "local", "command": ["~/.local/bin/subpixel-mcp"], "enabled": true } }` |
+| **Claude Desktop / Cursor / VS Code** | `"mcpServers": { "subpixel": { "command": "~/.local/bin/subpixel-mcp", "args": ["--record-transitions", "/tmp/subpixel-transitions.jsonl"] } }` |
+
+**Mode Streamable HTTP (Lokal atau Remote dengan Bearer Auth):**
+
+```bash
+# Loopback lokal
+subpixel-mcp serve --transport streamable-http --listen 127.0.0.1:8787
+
+# Remote (wajib --allow-remote + Bearer token; sediakan /healthz dan Mcp-Session-Id)
+SUBPIXEL_MCP_TOKEN="ganti-token-panjang" \
+  subpixel-mcp serve --transport streamable-http --listen 0.0.0.0:8787 --allow-remote
+```
+
+### 4. Menjalankan Unit Test & E2E Lokal
+
+```bash
+cargo test --workspace                                       # Unit test core, backend, MCP
+python3 crates/subpixel-mcp/tests/test_mcp_protocol_and_http.py  # MCP 2025-03-26 + HTTP + Bearer auth
+python3 crates/subpixel-mcp/tests/e2e_headless_sway.py           # Closed-loop click/type/guardrails GTK3
+cargo run --release -p subpixel-backend-unix --bin gate0-probe   # Benchmark Gate 0
+cargo run --release -p subpixel-backend-unix --bin gate1-ussg    # Benchmark Gate 1 USSG
 ```
 
 ---

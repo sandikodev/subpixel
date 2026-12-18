@@ -191,7 +191,9 @@ pub fn build_ussg(
             continue;
         }
 
-        let occluded = overlays.iter().any(|o| rect_contains_point(&o.rect, cx, cy));
+        let occluded = overlays
+            .iter()
+            .any(|o| rect_contains_point(&o.rect, cx, cy));
         nodes.push(UssgNode {
             uid: format!("b_{idx:03}_{:04x}", vb.signature & 0xffff),
             source: "byte_segment".to_string(),
@@ -319,7 +321,15 @@ mod tests {
             visible: true,
         }];
 
-        let ussg = build_ussg(2, "eDP-1", &frame.as_slice(), Some(&windows), Some(&sem), &[], 32);
+        let ussg = build_ussg(
+            2,
+            "eDP-1",
+            &frame.as_slice(),
+            Some(&windows),
+            Some(&sem),
+            &[],
+            32,
+        );
         assert_eq!(ussg.nodes.len(), 1);
         assert!(ussg.nodes[0].occluded);
     }

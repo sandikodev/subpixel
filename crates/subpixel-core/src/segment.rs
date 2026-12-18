@@ -217,7 +217,11 @@ pub fn inspect_patch(frame: &LinearFrameSlice<'_>, rect: Rect) -> Option<PatchIn
 
     for y in y0..y1 {
         let row = frame.row(y);
-        let row_below = if y + 1 < y1 { Some(frame.row(y + 1)) } else { None };
+        let row_below = if y + 1 < y1 {
+            Some(frame.row(y + 1))
+        } else {
+            None
+        };
         for x in x0..x1 {
             let off = (x as usize) * bpp;
             let px = &row[off..off + 4];

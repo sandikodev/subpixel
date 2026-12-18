@@ -343,7 +343,8 @@ mod tests {
         assert!(ranked[0].predicted_state_gain > ranked[1].predicted_state_gain);
 
         let s_hat = predict_next_latent(&s_t, &ussg, &cands[0]);
-        let eval_noop = evaluate_transition(&s_t, &s_hat, &s_t, &[], Some(Rect::new(600, 400, 100, 40)));
+        let eval_noop =
+            evaluate_transition(&s_t, &s_hat, &s_t, &[], Some(Rect::new(600, 400, 100, 40)));
         assert_eq!(eval_noop.verdict, ActionVerdict::NoEffect);
     }
 }

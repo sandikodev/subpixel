@@ -117,20 +117,16 @@ fn collect_windows(node: &SwayNode, is_floating: bool, out: &mut Vec<WindowInfo>
         && (node.app_id.is_some() || node.window_properties.is_some());
 
     if is_leaf_window && node.visible.unwrap_or(false) {
-        let app_id = node
-            .app_id
-            .clone()
-            .or_else(|| node.window_properties.as_ref().and_then(|p| p.class.clone()));
+        let app_id = node.app_id.clone().or_else(|| {
+            node.window_properties
+                .as_ref()
+                .and_then(|p| p.class.clone())
+        });
         out.push(WindowInfo {
             id: node.id.to_string(),
             app_id,
             title: node.name.clone(),
-            rect: Rect::new(
-                node.rect.x,
-                node.rect.y,
-                node.rect.width,
-                node.rect.height,
-            ),
+            rect: Rect::new(node.rect.x, node.rect.y, node.rect.width, node.rect.height),
             focused: node.focused,
             is_overlay: is_floating && !node.focused,
         });

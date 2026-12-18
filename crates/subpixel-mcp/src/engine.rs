@@ -87,6 +87,15 @@ impl SubpixelEngine {
         serde_json::to_value(&self.metrics).unwrap_or_else(|_| json!({}))
     }
 
+    pub fn tool_screen_capabilities(&mut self) -> Result<Value, String> {
+        Ok(json!({
+            "output_name": self.bundle.output_name,
+            "logical_bounds": self.bundle.logical_bounds,
+            "manifest": self.bundle.manifest,
+            "metrics": self.metrics_json(),
+        }))
+    }
+
     pub fn current_scene_json(&self) -> Value {
         serde_json::to_value(&self.last_ussg).unwrap_or(Value::Null)
     }
@@ -201,10 +210,7 @@ impl SubpixelEngine {
             .get("include_byte_boxes")
             .and_then(|v| v.as_bool())
             .unwrap_or(true);
-        let max_nodes = args
-            .get("max_nodes")
-            .and_then(|v| v.as_u64())
-            .unwrap_or(48) as usize;
+        let max_nodes = args.get("max_nodes").and_then(|v| v.as_u64()).unwrap_or(48) as usize;
 
         let (ussg, dirty, _) = self.refresh_observation(include_byte_boxes, max_nodes, scope)?;
         Ok(json!({
@@ -251,11 +257,7 @@ impl SubpixelEngine {
                     return false;
                 }
                 if let Some(ref tf) = text_filter {
-                    let lbl = n
-                        .label
-                        .as_deref()
-                        .unwrap_or("")
-                        .to_ascii_lowercase();
+                    let lbl = n.label.as_deref().unwrap_or("").to_ascii_lowercase();
                     if !lbl.contains(tf) {
                         return false;
                     }
@@ -353,10 +355,7 @@ impl SubpixelEngine {
     }
 
     pub fn tool_input_pointer(&mut self, args: &Value) -> Result<Value, String> {
-        let kind = args
-            .get("kind")
-            .and_then(|v| v.as_str())
-            .unwrap_or("click");
+        let kind = args.get("kind").and_then(|v| v.as_str()).unwrap_or("click");
         let x = args
             .get("x")
             .and_then(|v| v.as_i64())
@@ -366,7 +365,11 @@ impl SubpixelEngine {
             .and_then(|v| v.as_i64())
             .ok_or_else(|| "Missing `y`".to_string())? as i32;
         let verify = args.get("verify").and_then(|v| v.as_bool()).unwrap_or(true);
-        let button = match args.get("button").and_then(|v| v.as_str()).unwrap_or("left") {
+        let button = match args
+            .get("button")
+            .and_then(|v| v.as_str())
+            .unwrap_or("left")
+        {
             "right" => PointerButton::Right,
             "middle" => PointerButton::Middle,
             _ => PointerButton::Left,
@@ -411,15 +414,19 @@ impl SubpixelEngine {
                     .send_input(InputEvent::PointerMoveAbs { x, y })?;
                 thread::sleep(Duration::from_millis(8));
                 for _ in 0..count {
-                    self.bundle.input_sink.send_input(InputEvent::PointerButton {
-                        button,
-                        pressed: true,
-                    })?;
+                    self.bundle
+                        .input_sink
+                        .send_input(InputEvent::PointerButton {
+                            button,
+                            pressed: true,
+                        })?;
                     thread::sleep(Duration::from_millis(10));
-                    self.bundle.input_sink.send_input(InputEvent::PointerButton {
-                        button,
-                        pressed: false,
-                    })?;
+                    self.bundle
+                        .input_sink
+                        .send_input(InputEvent::PointerButton {
+                            button,
+                            pressed: false,
+                        })?;
                     if count == 2 {
                         thread::sleep(Duration::from_millis(25));
                     }
@@ -448,7 +455,8 @@ impl SubpixelEngine {
         }
 
         let target_region = Rect::new((x - 32).max(0), (y - 32).max(0), 64, 64);
-        let (post_ussg, dirty, post_latent) = self.wait_and_capture_post_action(Some(target_region), 140)?;
+        let (post_ussg, dirty, post_latent) =
+            self.wait_and_capture_post_action(Some(target_region), 140)?;
         let verify_ms = t_exec.elapsed().as_secs_f64() * 1000.0;
         self.metrics.last_verify_ms = verify_ms;
 
@@ -489,10 +497,7 @@ impl SubpixelEngine {
     }
 
     pub fn tool_input_keyboard(&mut self, args: &Value) -> Result<Value, String> {
-        let kind = args
-            .get("kind")
-            .and_then(|v| v.as_str())
-            .unwrap_or("type");
+        let kind = args.get("kind").and_then(|v| v.as_str()).unwrap_or("type");
         let verify = args.get("verify").and_then(|v| v.as_bool()).unwrap_or(true);
 
         let (pre_ussg, _, pre_latent) = self.refresh_observation(true, 48, "focused")?;

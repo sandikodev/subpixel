@@ -254,7 +254,10 @@ pub fn probe_wayland_globals() -> Result<(Vec<GlobalInfo>, TargetProtocolSupport
             "ext_output_image_capture_source_manager_v1",
         ),
         zwlr_screencopy_manager_v1: find_version(&state.globals, "zwlr_screencopy_manager_v1"),
-        zwlr_export_dmabuf_manager_v1: find_version(&state.globals, "zwlr_export_dmabuf_manager_v1"),
+        zwlr_export_dmabuf_manager_v1: find_version(
+            &state.globals,
+            "zwlr_export_dmabuf_manager_v1",
+        ),
         ext_foreign_toplevel_list_v1: find_version(&state.globals, "ext_foreign_toplevel_list_v1"),
         zwlr_foreign_toplevel_manager_v1: find_version(
             &state.globals,
@@ -281,7 +284,10 @@ pub(crate) fn create_shm_backing(size: usize) -> Result<(fs::File, MmapMut), Str
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_nanos())
         .unwrap_or(0);
-    let path = format!("{runtime_dir}/subpixel-shm-{}-{nonce}.bin", std::process::id());
+    let path = format!(
+        "{runtime_dir}/subpixel-shm-{}-{nonce}.bin",
+        std::process::id()
+    );
 
     let file = OpenOptions::new()
         .read(true)
@@ -367,7 +373,9 @@ pub fn capture_wl_shm_frame() -> Result<OwnedLinearFrame, String> {
         .ok_or_else(|| "Buffer size overflow".to_string())?;
     let (file, mmap) = create_shm_backing(byte_size)?;
 
-    let pool = state.shm.create_pool(file.as_fd(), byte_size as i32, &qh, ());
+    let pool = state
+        .shm
+        .create_pool(file.as_fd(), byte_size as i32, &qh, ());
     let wl_buf = pool.create_buffer(
         0,
         width as i32,
@@ -487,7 +495,8 @@ unsafe impl Send for WaylandScreencopyFrameSource {}
 
 impl WaylandScreencopyFrameSource {
     pub fn connect(scale_factor: f32) -> Result<Self, String> {
-        let conn = Connection::connect_to_env().map_err(|e| format!("Wayland connect failed: {e}"))?;
+        let conn =
+            Connection::connect_to_env().map_err(|e| format!("Wayland connect failed: {e}"))?;
         let display = conn.display();
 
         let mut probe_queue = conn.new_event_queue::<RegistryProbeState>();
@@ -534,7 +543,11 @@ impl WaylandScreencopyFrameSource {
             screencopy,
             output,
             state,
-            scale_factor: if scale_factor > 0.0 { scale_factor } else { 1.0 },
+            scale_factor: if scale_factor > 0.0 {
+                scale_factor
+            } else {
+                1.0
+            },
         })
     }
 
@@ -617,8 +630,7 @@ impl FrameSource for WaylandScreencopyFrameSource {
                 let src_y = height as usize - 1 - y;
                 let src_off = src_y * row_len;
                 let dst_off = y * row_len;
-                data[dst_off..dst_off + row_len]
-                    .copy_from_slice(&mmap[src_off..src_off + row_len]);
+                data[dst_off..dst_off + row_len].copy_from_slice(&mmap[src_off..src_off + row_len]);
             }
         } else {
             data.copy_from_slice(&mmap[..byte_size]);

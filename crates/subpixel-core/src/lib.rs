@@ -19,4 +19,6 @@ pub use pal::{
     PointerButton, ProbeEntry, SemanticNode, SemanticTreeSource, WindowInfo, WindowTreeSource,
 };
 pub use segment::{PatchInspection, extract_visual_boxes, inspect_patch, region_edge_score};
-pub use ussg::{ScreenSceneGraph, UssgDiff, UssgNode, build_ussg, diff_ussg, find_occluding_surface};
+pub use ussg::{
+    ScreenSceneGraph, UssgDiff, UssgNode, build_ussg, diff_ussg, find_occluding_surface,
+};

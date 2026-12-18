@@ -53,10 +53,22 @@ pub enum PointerButton {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum InputEvent {
-    PointerMoveAbs { x: i32, y: i32 },
-    PointerButton { button: PointerButton, pressed: bool },
-    PointerScroll { dx: i32, dy: i32 },
-    KeyCode { code: u32, pressed: bool },
+    PointerMoveAbs {
+        x: i32,
+        y: i32,
+    },
+    PointerButton {
+        button: PointerButton,
+        pressed: bool,
+    },
+    PointerScroll {
+        dx: i32,
+        dy: i32,
+    },
+    KeyCode {
+        code: u32,
+        pressed: bool,
+    },
     TypeText(String),
 }
 
