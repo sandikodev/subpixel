@@ -49,11 +49,10 @@ fn finalize_u64(mut x: u64) -> u64 {
 
 #[inline(always)]
 fn update_tile_row_var(mut state: u64, row_slice: &[u8]) -> u64 {
-    let mut chunks = row_slice.chunks_exact(8);
-    for c in &mut chunks {
-        state = mix_u64(state, read_u64_le(c, 0));
+    let (chunks, rem) = row_slice.as_chunks::<8>();
+    for c in chunks {
+        state = mix_u64(state, u64::from_le_bytes(*c));
     }
-    let rem = chunks.remainder();
     if !rem.is_empty() {
         let mut tail = [0u8; 8];
         tail[..rem.len()].copy_from_slice(rem);
@@ -345,7 +344,7 @@ mod tests {
     #[test]
     fn frame_stats_calculates_expected_luma() {
         let frame = OwnedLinearFrame {
-            data: vec![100, 100, 100, 255].repeat(32 * 32),
+            data: [100, 100, 100, 255].repeat(32 * 32),
             width: 32,
             height: 32,
             stride: 32 * 4,

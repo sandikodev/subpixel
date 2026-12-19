@@ -248,11 +248,10 @@ pub fn evaluate_transition(
         None => !dirty_tiles.is_empty(),
     };
 
-    let verdict = if !target_region_changed
-        && (dirty_tiles.len() <= 16 || (state_delta_l2 < 0.15 && prediction_energy < 0.25))
+    let verdict = if (!target_region_changed
+        && (dirty_tiles.len() <= 16 || (state_delta_l2 < 0.15 && prediction_energy < 0.25)))
+        || (dirty_tiles.is_empty() && state_delta_l2 < 1e-4)
     {
-        ActionVerdict::NoEffect
-    } else if dirty_tiles.is_empty() && state_delta_l2 < 1e-4 {
         ActionVerdict::NoEffect
     } else if prediction_energy > 0.35 && dirty_tiles.len() > 200 {
         ActionVerdict::UnexpectedTransition

@@ -638,12 +638,11 @@ impl SubpixelEngine {
         if let Some(parent) = path.parent() {
             let _ = fs::create_dir_all(parent);
         }
-        if let Ok(mut f) = OpenOptions::new().create(true).append(true).open(path) {
-            if let Ok(line) = serde_json::to_string(&rec) {
-                if writeln!(f, "{line}").is_ok() {
-                    self.metrics.transitions_recorded += 1;
-                }
-            }
+        if let Ok(mut f) = OpenOptions::new().create(true).append(true).open(path)
+            && let Ok(line) = serde_json::to_string(&rec)
+            && writeln!(f, "{line}").is_ok()
+        {
+            self.metrics.transitions_recorded += 1;
         }
     }
 }

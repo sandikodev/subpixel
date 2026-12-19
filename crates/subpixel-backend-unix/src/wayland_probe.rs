@@ -190,29 +190,27 @@ impl Dispatch<ZwlrScreencopyFrameV1, ()> for CaptureState {
     ) {
         match event {
             zwlr_screencopy_frame_v1::Event::Buffer {
-                format,
+                format: WEnum::Value(fmt),
                 width,
                 height,
                 stride,
             } => {
-                if let WEnum::Value(fmt) = format {
-                    // Prefer 8-bit linear XRGB/ARGB/XBGR/ABGR formats
-                    if matches!(
-                        fmt,
-                        ShmFormat::Xrgb8888
-                            | ShmFormat::Argb8888
-                            | ShmFormat::Xbgr8888
-                            | ShmFormat::Abgr8888
-                    ) || state.buffer_info.is_none()
-                    {
-                        state.buffer_info = Some((fmt, width, height, stride));
-                    }
+                // Prefer 8-bit linear XRGB/ARGB/XBGR/ABGR formats
+                if matches!(
+                    fmt,
+                    ShmFormat::Xrgb8888
+                        | ShmFormat::Argb8888
+                        | ShmFormat::Xbgr8888
+                        | ShmFormat::Abgr8888
+                ) || state.buffer_info.is_none()
+                {
+                    state.buffer_info = Some((fmt, width, height, stride));
                 }
             }
-            zwlr_screencopy_frame_v1::Event::Flags { flags } => {
-                if let WEnum::Value(f) = flags {
-                    state.flags = f.bits();
-                }
+            zwlr_screencopy_frame_v1::Event::Flags {
+                flags: WEnum::Value(f),
+            } => {
+                state.flags = f.bits();
             }
             zwlr_screencopy_frame_v1::Event::Ready { .. } => {
                 state.done = true;

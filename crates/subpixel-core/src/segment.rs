@@ -145,7 +145,7 @@ pub fn extract_visual_boxes(
                 min_gy = min_gy.min(cy);
                 max_gy = max_gy.max(cy);
                 sum_energy += cell_energy[cidx];
-                comp_sig ^= cell_sig[cidx].rotate_left((count % 61) as u32);
+                comp_sig ^= cell_sig[cidx].rotate_left(count % 61);
                 count += 1;
 
                 for dy in -1isize..=1 {
@@ -296,7 +296,7 @@ mod tests {
         let height = 128u32;
         let stride = width * 4;
         let mut frame = OwnedLinearFrame {
-            data: vec![20, 20, 28, 255].repeat((width * height) as usize),
+            data: [20, 20, 28, 255].repeat((width * height) as usize),
             width,
             height,
             stride,
@@ -308,7 +308,7 @@ mod tests {
         for y in 32..64 {
             for x in 32..96 {
                 let off = (y * stride + x * 4) as usize;
-                let border = x < 34 || x >= 94 || y < 34 || y >= 62;
+                let border = !(34..94).contains(&x) || !(34..62).contains(&y);
                 let val = if border { 245 } else { 90 };
                 frame.data[off] = val;
                 frame.data[off + 1] = val;

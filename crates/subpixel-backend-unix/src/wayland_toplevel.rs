@@ -93,8 +93,10 @@ impl Dispatch<ZwlrForeignToplevelHandleV1, ()> for ToplevelState {
             zwlr_foreign_toplevel_handle_v1::Event::State { state: raw_bytes } => {
                 if let Some(entry) = state.entries.get_mut(&id) {
                     let states: Vec<u32> = raw_bytes
-                        .chunks_exact(4)
-                        .map(|c| u32::from_ne_bytes([c[0], c[1], c[2], c[3]]))
+                        .as_chunks::<4>()
+                        .0
+                        .iter()
+                        .map(|c| u32::from_ne_bytes(*c))
                         .collect();
                     entry.maximized = states.contains(&0);
                     entry.minimized = states.contains(&1);

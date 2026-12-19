@@ -259,7 +259,7 @@ mod tests {
     #[test]
     fn graceful_degradation_when_window_and_semantic_sources_absent() {
         let frame = OwnedLinearFrame {
-            data: vec![30, 30, 46, 255].repeat(128 * 96),
+            data: [30, 30, 46, 255].repeat(128 * 96),
             width: 128,
             height: 96,
             stride: 128 * 4,
@@ -286,7 +286,7 @@ mod tests {
     #[test]
     fn overlay_marks_underlying_semantic_node_occluded() {
         let frame = OwnedLinearFrame {
-            data: vec![30, 30, 46, 255].repeat(128 * 96),
+            data: [30, 30, 46, 255].repeat(128 * 96),
             width: 128,
             height: 96,
             stride: 128 * 4,
