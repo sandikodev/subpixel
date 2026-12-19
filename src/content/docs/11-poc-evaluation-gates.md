@@ -8,14 +8,14 @@ badge: "OpenKB"
 
 Dokumen ini menjadi tolok ukur objektif (*pass/fail*) untuk mengevaluasi progres `subpixel` secara bertahap. Sebuah fase dianggap **lulus** hanya bila seluruh kriteria terukurnya terpenuhi.
 
-> **Status Terkini (`2026-12-18`, host `enigma` / SwayFX `0.5.3`):** **Gate 0, Gate 1, Gate 2, dan Gate 3 Baseline `PASSED`** (commit [`e00ac21`](https://github.com/sandikodev/subpixel/commit/e00ac21)). Rincian kronologi, artifak kode lengkap, angka benchmark aktual, dan batasan jujur menuju Gate 4 diarsipkan di **[13 — Arsip Progres, Artifak Kode & Audit Evaluasi PoC](../13-poc-progress-and-audit-log/)**.
+> **Status Terkini (`2026-12-19`, host `enigma` / SwayFX `0.5.3`):** **Gate 0, Gate 1, Gate 2, dan Gate 3 `PASSED` (Community-Ready v0.1)** — commit [`6d32824`](https://github.com/sandikodev/subpixel/commit/6d32824) & [`ebecc00`](https://github.com/sandikodev/subpixel/commit/ebecc00). Rincian kronologi, artifak kode lengkap, angka benchmark aktual, dan batasan jujur menuju Gate 4 diarsipkan di **[13 — Arsip Progres, Artifak Kode & Audit Evaluasi PoC](../13-poc-progress-and-audit-log/)**.
 
 | Gate | Status | Ringkasan Hasil Terukur |
 |---|---|---|
 | **Gate 0 — Protokol & Hardware Baseline** | `PASSED` | 53 Wayland globals; `wl_shm` `1366×768` (`4,196,352 B`); median tile-hash **`1.045 ms`** (`< 2.0 ms`); `subpixel-core` pure Rust (`8/8` unit test) |
-| **Gate 1 — Byte-Delta & Hybrid USSG** | `PASSED` | Mode `Full` **`11.10 ms`** (`< 25 ms`), payload **`3,202 B`** (`< 16 KB`), `14` nodes; degradasi `VisualAndWindow` (`6.60 ms`) & `MinimalByteOnly` (`5.35 ms`) |
-| **Gate 2 — Input & Closed-Loop Verify** | `PASSED` | E2E headless Sway + GTK3: klik tombol **`54.2–75.8 ms`** (`state_changed`), area kosong `no_effect`, guardrail `OutOfBounds` + `SIGUSR1` aktif |
-| **Gate 3 — MCP v0.1 & Transition Recorder** | `PASSED` *(Baseline v0.1)* | 8 tools + 4 resources via `stdio` & loopback `streamable-http` (`127.0.0.1:18787`); `action_predict` aktif; recorder JSONL merekam `5` transisi E2E *(korpus jangka panjang masih berlanjut)* |
+| **Gate 1 — Byte-Delta & Hybrid USSG** | `PASSED` | Mode `Full` **`11.10 ms`** (`< 25 ms`), payload **`3,202 B`** (`< 16 KB`), `14` nodes; degradasi `VisualAndWindow` (`6.60 ms`) & `MinimalByteOnly` (`5.35 ms`); fallback `hyprland-ipc` & `wlr-foreign-toplevel` |
+| **Gate 2 — Input & Closed-Loop Verify** | `PASSED` | E2E headless Sway + GTK3: klik tombol `state_changed` (`ACTIVATED #1`), ketik entry `"hello subpixel"`, area kosong `no_effect` (`dirty_tiles: 0`), guardrail `OutOfBounds` + `SIGUSR1` aktif |
+| **Gate 3 — MCP v0.1 & Harness Readiness** | `PASSED` *(Community-Ready v0.1)* | MCP `2025-03-26`/`2024-11-05`, **9 tools** (termasuk `screen_capabilities` + annotations) & **4 resources** via `stdio` + Streamable HTTP (`Mcp-Session-Id`, `202`, `/healthz`, Bearer auth); `doctor`/`setup`/`observe`; `scripts/install.sh`; CI (`clippy -D warnings`) hijau; terdaftar live di `agy` & `codex` *(korpus transisi jangka panjang masih berlanjut)* |
 | **Gate 4 — UI-JEPA & Lintas OS** | `NEXT` | Training neural `UI-JEPA` (`ort`/`candle`), backend PipeWire/`libei`/X11, Windows (`DXGI`), macOS (`ScreenCaptureKit`), & Redox OS (`Orbital`) |
 
 ---

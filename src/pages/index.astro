@@ -129,7 +129,7 @@ const osMatrix = [
               <span class="h-2 w-2 rounded-full bg-[#2dd4bf]"></span>
               <span class="h-2 w-2 rounded-full bg-[#38bdf8]"></span>
             </span>
-            <span>Rust PoC Workspace • Gate 0–3 Verified • MIT Licensed</span>
+            <span>Rust MCP Server • Gate 0–3 Passed • CI Green • MIT</span>
           </div>
 
           <h1 class="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl lg:leading-[1.06]">
@@ -187,7 +187,7 @@ const osMatrix = [
             </div>
             <div>
               <p class="font-mono text-xl font-bold text-emerald-300 sm:text-2xl">Gate 0–3</p>
-              <p class="mt-0.5 text-xs text-slate-400">PoC ~85–90% • Visi ~25–30%</p>
+              <p class="mt-0.5 text-xs text-slate-400">PoC ~95% • Visi ~32–38%</p>
             </div>
           </div>
         </div>
@@ -413,12 +413,12 @@ const osMatrix = [
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
-          <span class="font-mono text-xs uppercase tracking-widest text-emerald-300">Audit Progres Jujur • 18 Desember 2026</span>
+          <span class="font-mono text-xs uppercase tracking-widest text-emerald-300">Audit Progres Jujur • 19 Desember 2026</span>
           <h2 class="mt-2 font-display text-3xl font-bold text-white">
-            Status Implementasi Nyata &amp; Hasil Benchmark PoC
+            Status Implementasi Nyata &amp; Kesiapan Agent Harness
           </h2>
           <p class="mt-2 max-w-3xl text-slate-400">
-            Diverifikasi langsung pada SwayFX <code class="font-mono text-slate-200">0.5.3</code> &amp; headless Sway + GTK3 (<code class="font-mono text-amber-300">main@e00ac21</code>, 26 file / +5.834 baris).
+            Diverifikasi langsung pada SwayFX <code class="font-mono text-slate-200">0.5.3</code>, headless Sway + GTK3, <code class="font-mono text-slate-200">agy</code> &amp; <code class="font-mono text-slate-200">codex</code> (<code class="font-mono text-amber-300">main@ebecc00</code>, 26 file / 6.686 baris, Clippy <code class="font-mono text-emerald-300">-D warnings</code> bersih).
           </p>
         </div>
         <a
@@ -433,27 +433,27 @@ const osMatrix = [
         <div class="space-y-4 rounded-2xl border border-slate-800 bg-[#07090e]/90 p-6 lg:col-span-5">
           <div>
             <div class="flex items-center justify-between text-xs font-mono">
-              <span class="text-slate-300">Target PoC Single-Host (Gate 0–3)</span>
-              <span class="text-emerald-300 font-semibold">~85% – 90%</span>
+              <span class="text-slate-300">Target PoC &amp; Harness (Gate 0–3)</span>
+              <span class="text-emerald-300 font-semibold">~95%</span>
             </div>
             <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-800">
-              <div class="h-full w-[88%] rounded-full bg-gradient-to-r from-teal-400 to-emerald-400"></div>
+              <div class="h-full w-[95%] rounded-full bg-gradient-to-r from-teal-400 to-emerald-400"></div>
             </div>
             <p class="mt-1.5 text-xs text-slate-400">
-              Core pure-Rust, Wayland wlroots + AT-SPI2, input deterministik, guardrails, dan MCP server (<code class="font-mono text-slate-200">stdio</code> + loopback HTTP) sudah bekerja live.
+              Sway/Hyprland/wlroots auto-probe, MCP <code class="font-mono text-slate-200">2025-03-26</code> (9 tools + 4 resources), HTTP Bearer auth, <code class="font-mono text-slate-200">doctor</code>/<code class="font-mono text-slate-200">setup</code>, <code class="font-mono text-slate-200">install.sh</code>, CI hijau, &amp; live di <code class="font-mono text-slate-200">agy</code>/<code class="font-mono text-slate-200">codex</code>.
             </p>
           </div>
 
           <div class="border-t border-slate-800/80 pt-4">
             <div class="flex items-center justify-between text-xs font-mono">
               <span class="text-slate-300">Keseluruhan Visi (docs/01–10)</span>
-              <span class="text-amber-300 font-semibold">~25% – 30%</span>
+              <span class="text-amber-300 font-semibold">~32% – 38%</span>
             </div>
             <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-800">
-              <div class="h-full w-[28%] rounded-full bg-gradient-to-r from-[#ff6b4a] to-[#f59e0b]"></div>
+              <div class="h-full w-[35%] rounded-full bg-gradient-to-r from-[#ff6b4a] to-[#f59e0b]"></div>
             </div>
             <p class="mt-1.5 text-xs text-slate-400">
-              Sisa: neural UI-JEPA terlatih (<code class="font-mono text-slate-200">ort</code>/<code class="font-mono text-slate-200">candle</code>), backend PipeWire/<code class="font-mono text-slate-200">libei</code>/X11, Windows (<code class="font-mono text-slate-200">DXGI</code>), macOS, Redox OS, auth remote, &amp; adapter non-MCP.
+              Sisa: neural UI-JEPA terlatih (<code class="font-mono text-slate-200">ort</code>/<code class="font-mono text-slate-200">candle</code>), backend PipeWire/<code class="font-mono text-slate-200">libei</code>/X11, Windows (<code class="font-mono text-slate-200">DXGI</code>), macOS, Redox OS, mTLS/redaksi PII, &amp; adapter non-MCP.
             </p>
           </div>
         </div>
@@ -462,22 +462,22 @@ const osMatrix = [
           <div class="rounded-2xl border border-slate-800 bg-[#07090e]/90 p-5">
             <span class="font-mono text-[11px] text-emerald-300">GATE 0 • PASSED</span>
             <p class="mt-1 font-display text-lg font-bold text-white">1.045 ms / frame delta</p>
-            <p class="mt-1 text-xs text-slate-400">53 Wayland globals, capture <code class="font-mono text-slate-200">1366×768</code> linear <code class="font-mono text-slate-200">wl_shm</code> (4.19 MB), hash 4.128 tile <code class="font-mono text-slate-200">16×16</code> di Celeron N4020, <code class="font-mono text-slate-200">8/8</code> unit test <code class="font-mono text-slate-200">subpixel-core</code> lulus.</p>
+            <p class="mt-1 text-xs text-slate-400">53 Wayland globals, capture <code class="font-mono text-slate-200">1366×768</code> linear <code class="font-mono text-slate-200">wl_shm</code> (4.19 MB), hash 4.128 tile <code class="font-mono text-slate-200">16×16</code>, <code class="font-mono text-slate-200">13/13</code> unit test lulus.</p>
           </div>
           <div class="rounded-2xl border border-slate-800 bg-[#07090e]/90 p-5">
             <span class="font-mono text-[11px] text-emerald-300">GATE 1 • PASSED</span>
             <p class="mt-1 font-display text-lg font-bold text-white">11.10 ms • 3.2 KB USSG</p>
-            <p class="mt-1 text-xs text-slate-400">Fusi byte-delta + <code class="font-mono text-slate-200">swayipc</code> + <code class="font-mono text-slate-200">AT-SPI2</code> (<code class="font-mono text-slate-200">14</code> nodes) &amp; graceful degradation otomatis (<code class="font-mono text-slate-200">6.60 ms</code> / <code class="font-mono text-slate-200">5.35 ms</code>) tanpa panic.</p>
+            <p class="mt-1 text-xs text-slate-400">Auto-probe <code class="font-mono text-slate-200">swayipc</code> → <code class="font-mono text-slate-200">hyprland-ipc</code> → <code class="font-mono text-slate-200">wlr-foreign-toplevel</code> + <code class="font-mono text-slate-200">AT-SPI2</code> &amp; degradasi halus.</p>
           </div>
           <div class="rounded-2xl border border-slate-800 bg-[#07090e]/90 p-5">
             <span class="font-mono text-[11px] text-emerald-300">GATE 2 • PASSED</span>
-            <p class="mt-1 font-display text-lg font-bold text-white">54.2–75.8 ms klik→verifikasi</p>
-            <p class="mt-1 text-xs text-slate-400">Uji headless Sway + GTK3: tombol klik berubah (<code class="font-mono text-slate-200">ACTIVATED #1</code>), ketik entry terkonfirmasi, klik kosong <code class="font-mono text-slate-200">no_effect</code>, <code class="font-mono text-slate-200">SIGUSR1</code> + OOB terblokir.</p>
+            <p class="mt-1 font-display text-lg font-bold text-white">Closed-Loop GTK3 E2E</p>
+            <p class="mt-1 text-xs text-slate-400">Klik tombol (<code class="font-mono text-slate-200">ACTIVATED #1</code>), ketik entry terkonfirmasi, klik kosong <code class="font-mono text-slate-200">no_effect</code>, <code class="font-mono text-slate-200">SIGUSR1</code> + OOB terblokir.</p>
           </div>
           <div class="rounded-2xl border border-slate-800 bg-[#07090e]/90 p-5">
-            <span class="font-mono text-[11px] text-emerald-300">GATE 3 • BASELINE PASSED</span>
-            <p class="mt-1 font-display text-lg font-bold text-white">stdio + Streamable HTTP</p>
-            <p class="mt-1 text-xs text-slate-400">8 tools &amp; 4 resources live di <code class="font-mono text-slate-200">127.0.0.1:18787</code>, <code class="font-mono text-slate-200">action_predict</code> aktif, serta <code class="font-mono text-slate-200">5</code> <code class="font-mono text-slate-200">TransitionRecord</code> JSONL terekam sebagai benih dataset JEPA.</p>
+            <span class="font-mono text-[11px] text-emerald-300">GATE 3 • COMMUNITY-READY</span>
+            <p class="mt-1 font-display text-lg font-bold text-white">MCP 2025-03-26 + CLI</p>
+            <p class="mt-1 text-xs text-slate-400">9 tools + annotations, Bearer HTTP (<code class="font-mono text-slate-200">401/200/202</code>), <code class="font-mono text-slate-200">doctor</code>/<code class="font-mono text-slate-200">setup</code>, <code class="font-mono text-slate-200">install.sh</code>, live di <code class="font-mono text-slate-200">agy</code> &amp; <code class="font-mono text-slate-200">codex</code>.</p>
           </div>
         </div>
       </div>
