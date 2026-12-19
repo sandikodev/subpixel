@@ -39,7 +39,7 @@ Status evaluasi bertahap terhadap kriteria di `main:.openkb/SHARED/poc-evaluatio
 - [x] Ekspos 9 tool (termasuk `screen_capabilities` + MCP annotations) & 4 resource via `subpixel-mcp` (`2025-03-26` / `2024-11-05`)
 - [x] Transport parity: `stdio` + Streamable HTTP (`Mcp-Session-Id`, `202 Accepted` notification, `/healthz`, dan Bearer auth `--token` / `--allow-remote`) terverifikasi via `test_mcp_protocol_and_http.py`
 - [x] Portabilitas compositor Unix: auto-probe `swayipc` → `hyprland-ipc` (`HyprlandIpcWindowTree`) → `wlr-foreign-toplevel` (`zwlr_foreign_toplevel_manager_v1`) → `MinimalByteOnly`
-- [x] Ergonomi komunitas: `scripts/install.sh` terpasang permanen di `~/.local/bin/subpixel-mcp`, subcommand `doctor` / `setup` / `observe`, CI `.github/workflows/ci.yml`, serta terverifikasi terdaftar di `agy mcp` dan `codex mcp`
+- [x] Ergonomi komunitas: `scripts/install.sh` terpasang permanen di `~/.local/bin/subpixel-mcp`, subcommand `doctor` / `setup` / `observe`, CI `.github/workflows/ci.yml` (`clippy --locked -- -D warnings`, `13/13` unit tests, commit `ebecc00`), serta terverifikasi live via `doctor` (`READY`, `Full`, `98.51 ms`) dan terdaftar di `agy mcp` dan `codex mcp`
 - [x] Merekam `TransitionRecord` JSONL (`5` transisi terekam bersih saat E2E) — *lanjutkan pengumpulan ratusan transisi dari sesi kerja nyata*
 
 ---
