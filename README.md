@@ -172,6 +172,7 @@ Untuk eksperimen PoC Fase 0–2 sebelum ekspansi backend lintas OS, riset awal d
 | [08-cross-platform-hal-and-redox.md](./docs/08-cross-platform-hal-and-redox.md) | Desain **Platform Abstraction Layer (PAL)**, *zero-config runtime probe*, *graceful degradation* lintas DE/WM/Windows/macOS, dan kesiapan target native Rust **Redox OS** |
 | [09-os-display-taxonomy-and-capability-matrix.md](./docs/09-os-display-taxonomy-and-capability-matrix.md) | Taksonomi 7 lapis (Kernel/Seat/Init/DM/Display/DE/WM), peta kata kunci presisi (`libseat`, `libei`/`reis`, `AccessKit`, `wscons`, `Smithay`), status porting *BSD & Redox OS, dan pohon keputusan probe |
 | [10-industry-landscape-domain-workflows-and-mcp-decoupling.md](./docs/10-industry-landscape-domain-workflows-and-mcp-decoupling.md) | Kajian strategis: memisahkan **Core Engine** dari **MCP Socket**, peta perbandingan industri (Claude Cowork, OpenAI CUA/Codex, Meta Muse, Manus, Antigravity), serta uji tekan workflow **marketing & marketplace** |
+| [11-critical-review-and-tiered-hybrid-pivot.md](./docs/11-critical-review-and-tiered-hybrid-pivot.md) | **Tinjauan Kritis Ilmiah (21 Des 2026):** audit jujur kode `subpixel` (`main@ebecc00`), sintesis paper 2025–2026 (`OSWorld-Verified`, `UFO2`, `GUI-JEPA`, `GUI-Actor`, `ShowUI`, `OpenCUA`), dan pivot ke arsitektur **Tiered Hybrid Router** |
 
 ---
 
