@@ -5,7 +5,11 @@ use serde::{Deserialize, Serialize};
 
 pub const LATENT_DIM: usize = 32;
 
-/// Compact latent state embedding `s_t` fusing USSG structural occupancy + byte edge distribution.
+/// Deterministic 32-dim heuristic baseline state vector `s_t` fusing USSG occupancy + byte delta strips.
+///
+/// NOTE (2026-12-21): This is the pre-ML baseline encoder/scorer kept for schema stability and
+/// `TransitionRecord` collection. A trained neural `GUI-JEPA` encoder + scoring head (see `docs/11`)
+/// is tracked for Gate 4 once real transition corpora are gathered.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct LatentState {
     pub frame_seq: u64,
@@ -146,7 +150,7 @@ pub fn encode_latent_state(
     }
 }
 
-/// Predict expected post-action latent `s_hat_{t+1}` given current state `s_t` and action `a_t`.
+/// Action-conditioned heuristic perturbation predicting expected `s_hat_{t+1}` from `s_t` and `a_t`.
 pub fn predict_next_latent(
     s_t: &LatentState,
     ussg: &ScreenSceneGraph,
@@ -159,11 +163,17 @@ pub fn predict_next_latent(
     let qx = (((action.x.max(0) as f32) / w) * 4.0).clamp(0.0, 3.0) as usize;
     let qy = (((action.y.max(0) as f32) / h) * 4.0).clamp(0.0, 3.0) as usize;
 
-    // Action-conditioned perturbation in targeted spatial cell + strip indicators
-    pred[qy * 4 + qx] += 0.18;
-    pred[23] += 0.08;
-    pred[24 + qx] += 0.12;
-    pred[28 + qy] += 0.12;
+    let (cell_delta, activity_delta, strip_delta) = match action.kind.as_str() {
+        "move" => (0.04, 0.02, 0.03),
+        "scroll" => (0.10, 0.14, 0.10),
+        "type" | "key" | "combo" => (0.14, 0.10, 0.08),
+        _ => (0.18, 0.08, 0.12),
+    };
+
+    pred[qy * 4 + qx] += cell_delta;
+    pred[23] += activity_delta;
+    pred[24 + qx] += strip_delta;
+    pred[28 + qy] += strip_delta;
 
     let norm = pred.iter().map(|x| x * x).sum::<f32>().sqrt();
     if norm > 1e-6 {
@@ -178,7 +188,10 @@ pub fn predict_next_latent(
     }
 }
 
-/// Rank candidate actions using JEPA state-gain heuristic + USSG node confidence.
+/// Rank candidate actions using grounding confidence + bounded heuristic state-gain signal.
+///
+/// Confidence dominates so dense grounded UI controls are never outranked by empty quadrants
+/// purely because L2-renormalization inflates sparse-cell deltas.
 pub fn score_candidate_actions(
     s_t: &LatentState,
     ussg: &ScreenSceneGraph,
@@ -196,7 +209,7 @@ pub fn score_candidate_actions(
             });
 
             let s_hat = predict_next_latent(s_t, ussg, cand);
-            let gain = l2_sq(&s_t.vec, &s_hat.vec).sqrt();
+            let raw_gain = l2_sq(&s_t.vec, &s_hat.vec).sqrt().clamp(0.0, 1.0);
 
             let (conf, rationale) = match matching_node {
                 Some(n) if n.occluded => (
@@ -215,7 +228,7 @@ pub fn score_candidate_actions(
 
             ActionScore {
                 action_id: cand.action_id.clone(),
-                predicted_state_gain: gain * conf,
+                predicted_state_gain: conf * (0.5 + 0.5 * raw_gain),
                 confidence: conf,
                 rationale,
             }
@@ -248,9 +261,8 @@ pub fn evaluate_transition(
         None => !dirty_tiles.is_empty(),
     };
 
-    let verdict = if (!target_region_changed
-        && (dirty_tiles.len() <= 16 || (state_delta_l2 < 0.15 && prediction_energy < 0.25)))
-        || (dirty_tiles.is_empty() && state_delta_l2 < 1e-4)
+    let verdict = if dirty_tiles.is_empty()
+        || (!target_region_changed && dirty_tiles.len() <= 4 && state_delta_l2 < 0.08)
     {
         ActionVerdict::NoEffect
     } else if prediction_energy > 0.35 && dirty_tiles.len() > 200 {

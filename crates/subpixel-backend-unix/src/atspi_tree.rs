@@ -4,9 +4,39 @@ use std::time::{Duration, Instant};
 use subpixel_core::{Rect, SemanticNode, SemanticTreeSource};
 use zbus::{Connection, OwnedObjectPath, Proxy, block_on};
 
-const MAX_AST_NODES: usize = 48;
-const MAX_AST_DEPTH: usize = 7;
-const MAX_QUERY_BUDGET_MS: u64 = 18;
+const MAX_AST_NODES: usize = 64;
+const MAX_AST_DEPTH: usize = 9;
+const MAX_QUERY_BUDGET_MS: u64 = 25;
+const MAX_CHILDREN_PER_NODE: usize = 32;
+
+const MAX_BROWSER_NODES: usize = 160;
+const MAX_BROWSER_DEPTH: usize = 16;
+const MAX_BROWSER_BUDGET_MS: u64 = 60;
+const MAX_BROWSER_CHILDREN: usize = 64;
+const MAX_TEXT_LABEL_CHARS: usize = 240;
+
+fn is_browser_hint(hint: Option<&str>) -> bool {
+    let Some(h) = hint else {
+        return false;
+    };
+    let lc = h.to_ascii_lowercase();
+    [
+        "chrome", "chromium", "firefox", "brave", "vivaldi", "edge", "zen",
+    ]
+    .iter()
+    .any(|k| lc.contains(k))
+}
+
+fn truncate_label(s: String) -> String {
+    let trimmed = s.trim();
+    if trimmed.chars().count() <= MAX_TEXT_LABEL_CHARS {
+        trimmed.to_string()
+    } else {
+        let mut out: String = trimmed.chars().take(MAX_TEXT_LABEL_CHARS).collect();
+        out.push('…');
+        out
+    }
+}
 
 /// Discover the isolated AT-SPI2 accessibility bus address via the user D-Bus session.
 pub fn discover_atspi_bus_address() -> Result<String, String> {
@@ -16,14 +46,24 @@ pub fn discover_atspi_bus_address() -> Result<String, String> {
                 .await
                 .map_err(|e| format!("Session D-Bus connection failed: {e}"))?
         } else {
-            let runtime =
-                env::var("XDG_RUNTIME_DIR").unwrap_or_else(|_| "/run/user/1000".to_string());
+            let runtime = env::var("XDG_RUNTIME_DIR").map_err(|_| {
+                "Neither DBUS_SESSION_BUS_ADDRESS nor XDG_RUNTIME_DIR is set".to_string()
+            })?;
             let addr = format!("unix:path={runtime}/bus");
             zbus::connection::Builder::address(addr.as_str())
                 .build()
                 .await
                 .map_err(|e| format!("Invalid session D-Bus addr {addr}: {e}"))?
         };
+
+        let status_proxy =
+            Proxy::new(&conn, "org.a11y.Bus", "/org/a11y/bus", "org.a11y.Status").await;
+        if let Ok(sp) = status_proxy {
+            let enabled: Result<bool, _> = sp.get_property("IsEnabled").await;
+            if matches!(enabled, Ok(false)) {
+                let _ = sp.set_property("IsEnabled", true).await;
+            }
+        }
 
         let proxy = Proxy::new(&conn, "org.a11y.Bus", "/org/a11y/bus", "org.a11y.Bus")
             .await
@@ -57,10 +97,31 @@ impl AtSpiSemanticSource {
 
     fn query_inner(&mut self, app_hint: Option<&str>) -> Result<Vec<SemanticNode>, String> {
         let conn = self.a11y_conn.clone();
+        let browser_mode = is_browser_hint(app_hint);
+        let max_nodes = if browser_mode {
+            MAX_BROWSER_NODES
+        } else {
+            MAX_AST_NODES
+        };
+        let max_depth = if browser_mode {
+            MAX_BROWSER_DEPTH
+        } else {
+            MAX_AST_DEPTH
+        };
+        let budget_ms = if browser_mode {
+            MAX_BROWSER_BUDGET_MS
+        } else {
+            MAX_QUERY_BUDGET_MS
+        };
+        let max_children = if browser_mode {
+            MAX_BROWSER_CHILDREN
+        } else {
+            MAX_CHILDREN_PER_NODE
+        };
         let hint_lc = app_hint.map(|s| s.to_ascii_lowercase());
         block_on(async move {
             let t0 = Instant::now();
-            let budget = Duration::from_millis(MAX_QUERY_BUDGET_MS);
+            let budget = Duration::from_millis(budget_ms);
 
             let root_proxy = Proxy::new(
                 &conn,
@@ -103,8 +164,7 @@ impl AtSpiSemanticSource {
             }
 
             while let Some((bus, path, depth)) = queue.pop_front() {
-                if results.len() >= MAX_AST_NODES || depth > MAX_AST_DEPTH || t0.elapsed() >= budget
-                {
+                if results.len() >= max_nodes || depth > max_depth || t0.elapsed() >= budget {
                     break;
                 }
                 let acc_proxy = match Proxy::new(
@@ -132,11 +192,37 @@ impl AtSpiSemanticSource {
                 }
 
                 if depth >= 1 && visible {
-                    let role: String = acc_proxy
-                        .call("GetLocalizedRoleName", &())
-                        .await
-                        .unwrap_or_else(|_| "unknown".to_string());
-                    let name: String = acc_proxy.get_property("Name").await.unwrap_or_default();
+                    // Use locale-independent `GetRoleName` first, falling back to `GetLocalizedRoleName`.
+                    let role: String =
+                        match acc_proxy.call::<_, _, String>("GetRoleName", &()).await {
+                            Ok(r) if !r.is_empty() => r,
+                            _ => acc_proxy
+                                .call("GetLocalizedRoleName", &())
+                                .await
+                                .unwrap_or_else(|_| "unknown".to_string()),
+                        };
+                    let mut text_val: String =
+                        acc_proxy.get_property("Name").await.unwrap_or_default();
+
+                    // Fall back to `org.a11y.atspi.Text` / `Value` when `Name` is empty (entries, cells, labels).
+                    if text_val.trim().is_empty()
+                        && let Ok(text_proxy) =
+                            Proxy::new(&conn, bus.as_str(), path.as_str(), "org.a11y.atspi.Text")
+                                .await
+                        && let Ok(t) = text_proxy
+                            .call::<_, _, String>("GetText", &(0i32, MAX_TEXT_LABEL_CHARS as i32))
+                            .await
+                    {
+                        text_val = t;
+                    }
+                    if text_val.trim().is_empty()
+                        && let Ok(val_proxy) =
+                            Proxy::new(&conn, bus.as_str(), path.as_str(), "org.a11y.atspi.Value")
+                                .await
+                        && let Ok(v) = val_proxy.get_property::<f64>("CurrentValue").await
+                    {
+                        text_val = format!("{v}");
+                    }
 
                     if let Ok(comp_proxy) = Proxy::new(
                         &conn,
@@ -153,10 +239,15 @@ impl AtSpiSemanticSource {
                         && w < 4000
                         && h < 4000
                     {
+                        let cleaned = truncate_label(text_val);
                         results.push(SemanticNode {
                             id: format!("{:x}", results.len() + 1),
                             role,
-                            label: if name.is_empty() { None } else { Some(name) },
+                            label: if cleaned.is_empty() {
+                                None
+                            } else {
+                                Some(cleaned)
+                            },
                             rect: Rect::new(x, y, w as u32, h as u32),
                             enabled,
                             focused,
@@ -165,13 +256,13 @@ impl AtSpiSemanticSource {
                     }
                 }
 
-                if depth < MAX_AST_DEPTH
+                if depth < max_depth
                     && t0.elapsed() < budget
                     && let Ok(children) = acc_proxy
                         .call::<_, _, Vec<(String, OwnedObjectPath)>>("GetChildren", &())
                         .await
                 {
-                    for (cbus, cpath) in children.into_iter().take(24) {
+                    for (cbus, cpath) in children.into_iter().take(max_children) {
                         queue.push_back((cbus, cpath, depth + 1));
                     }
                 }
@@ -193,5 +284,23 @@ impl SemanticTreeSource for AtSpiSemanticSource {
 
     fn query_nodes_focused(&mut self, app_hint: Option<&str>) -> Result<Vec<SemanticNode>, String> {
         self.query_inner(app_hint)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn detects_browser_hints_and_truncates_labels() {
+        assert!(is_browser_hint(Some("google-chrome")));
+        assert!(is_browser_hint(Some("Firefox Nightly")));
+        assert!(!is_browser_hint(Some("kitty")));
+        assert!(!is_browser_hint(None));
+
+        let long = "a".repeat(MAX_TEXT_LABEL_CHARS + 50);
+        let cut = truncate_label(long);
+        assert!(cut.ends_with('…'));
+        assert_eq!(cut.chars().count(), MAX_TEXT_LABEL_CHARS + 1);
     }
 }

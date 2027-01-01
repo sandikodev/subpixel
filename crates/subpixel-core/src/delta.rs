@@ -22,14 +22,25 @@ fn read_u64_le(bytes: &[u8], off: usize) -> u64 {
     ])
 }
 
+/// Mask out undefined padding bytes (`X`) on `Bgrx8`/`Rgbx8` so garbage padding never causes false dirty tiles.
+#[inline(always)]
+fn pixel_pair_mask(format: crate::frame::PixelFormat) -> u64 {
+    match format {
+        crate::frame::PixelFormat::Bgra8 | crate::frame::PixelFormat::Rgba8 => u64::MAX,
+        crate::frame::PixelFormat::Bgrx8 | crate::frame::PixelFormat::Rgbx8 => {
+            0x00ff_ffff_00ff_ffff
+        }
+    }
+}
+
 /// Branchless, high-ILP 64-byte (16px * 4B) row mixer for 16x16 tiles.
 #[inline(always)]
-fn update_tile_row_64(state: u64, row: &[u8]) -> u64 {
+fn update_tile_row_64(state: u64, row: &[u8], mask: u64) -> u64 {
     debug_assert!(row.len() == 64);
-    let p0 = (read_u64_le(row, 0) ^ K1).wrapping_mul(read_u64_le(row, 8) ^ K2);
-    let p1 = (read_u64_le(row, 16) ^ K3).wrapping_mul(read_u64_le(row, 24) ^ K4);
-    let p2 = (read_u64_le(row, 32) ^ K2).wrapping_mul(read_u64_le(row, 40) ^ K1);
-    let p3 = (read_u64_le(row, 48) ^ K4).wrapping_mul(read_u64_le(row, 56) ^ K3);
+    let p0 = ((read_u64_le(row, 0) & mask) ^ K1).wrapping_mul((read_u64_le(row, 8) & mask) ^ K2);
+    let p1 = ((read_u64_le(row, 16) & mask) ^ K3).wrapping_mul((read_u64_le(row, 24) & mask) ^ K4);
+    let p2 = ((read_u64_le(row, 32) & mask) ^ K2).wrapping_mul((read_u64_le(row, 40) & mask) ^ K1);
+    let p3 = ((read_u64_le(row, 48) & mask) ^ K4).wrapping_mul((read_u64_le(row, 56) & mask) ^ K3);
     state
         .rotate_left(17)
         .wrapping_add(p0 ^ p1.rotate_left(13) ^ p2.rotate_left(29) ^ p3.rotate_left(41))
@@ -48,15 +59,15 @@ fn finalize_u64(mut x: u64) -> u64 {
 }
 
 #[inline(always)]
-fn update_tile_row_var(mut state: u64, row_slice: &[u8]) -> u64 {
+fn update_tile_row_var(mut state: u64, row_slice: &[u8], mask: u64) -> u64 {
     let (chunks, rem) = row_slice.as_chunks::<8>();
     for c in chunks {
-        state = mix_u64(state, u64::from_le_bytes(*c));
+        state = mix_u64(state, u64::from_le_bytes(*c) & mask);
     }
     if !rem.is_empty() {
         let mut tail = [0u8; 8];
         tail[..rem.len()].copy_from_slice(rem);
-        state = mix_u64(state, u64::from_le_bytes(tail));
+        state = mix_u64(state, u64::from_le_bytes(tail) & mask);
     }
     state
 }
@@ -157,23 +168,24 @@ impl TileHasher {
         let full_tiles_x = (frame.width / ts) as usize;
         let rem_row_bytes = ((frame.width % ts) as usize) * bpp;
 
+        let mask = pixel_pair_mask(frame.format);
         self.band_acc.fill(K1);
         for y in y0..y1 {
             let mut off = (y as usize) * stride;
             if tile_row_bytes == 64 {
                 for acc in &mut self.band_acc[..full_tiles_x] {
-                    *acc = update_tile_row_64(*acc, &frame.data[off..off + 64]);
+                    *acc = update_tile_row_64(*acc, &frame.data[off..off + 64], mask);
                     off += 64;
                 }
             } else {
                 for acc in &mut self.band_acc[..full_tiles_x] {
-                    *acc = update_tile_row_var(*acc, &frame.data[off..off + tile_row_bytes]);
+                    *acc = update_tile_row_var(*acc, &frame.data[off..off + tile_row_bytes], mask);
                     off += tile_row_bytes;
                 }
             }
             if rem_row_bytes > 0 {
                 let acc = &mut self.band_acc[full_tiles_x];
-                *acc = update_tile_row_var(*acc, &frame.data[off..off + rem_row_bytes]);
+                *acc = update_tile_row_var(*acc, &frame.data[off..off + rem_row_bytes], mask);
             }
         }
     }
@@ -357,5 +369,34 @@ mod tests {
         assert_eq!(stats.max_luma, 100);
         assert!((stats.mean_luma - 100.0).abs() < 0.01);
         assert_eq!(stats.center_pixel_raw, [100, 100, 100, 255]);
+    }
+
+    #[test]
+    fn ignores_undefined_x_padding_bytes_in_bgrx_and_rgbx() {
+        for fmt in [PixelFormat::Bgrx8, PixelFormat::Rgbx8] {
+            let mut frame = OwnedLinearFrame {
+                data: [40, 80, 120, 0].repeat(32 * 32),
+                width: 32,
+                height: 32,
+                stride: 32 * 4,
+                format: fmt,
+                scale_factor: 1.0,
+            };
+            let mut hasher = TileHasher::with_default_tile(32, 32);
+            assert_eq!(hasher.diff_frame(&frame.as_slice()).len(), 4);
+
+            // Corrupt padding bytes (byte 3 of every pixel) — must NOT trigger dirty tiles
+            for px in frame.data.as_chunks_mut::<4>().0 {
+                px[3] = 0xab;
+            }
+            assert!(hasher.diff_frame(&frame.as_slice()).is_empty());
+
+            // Real RGB change must still be detected immediately
+            frame.data[3] = 0x00;
+            frame.data[0] = 41;
+            let dirty = hasher.diff_frame(&frame.as_slice());
+            assert_eq!(dirty.len(), 1);
+            assert_eq!(dirty[0].rect, Rect::new(0, 0, 16, 16));
+        }
     }
 }

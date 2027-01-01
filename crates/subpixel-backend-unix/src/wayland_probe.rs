@@ -102,6 +102,7 @@ impl Dispatch<wl_registry::WlRegistry, ()> for RegistryProbeState {
 struct CaptureState {
     shm: wl_shm::WlShm,
     buffer_info: Option<(ShmFormat, u32, u32, u32)>,
+    damage_rects: Vec<Rect>,
     flags: u32,
     done: bool,
     failed: bool,
@@ -211,6 +212,18 @@ impl Dispatch<ZwlrScreencopyFrameV1, ()> for CaptureState {
                 flags: WEnum::Value(f),
             } => {
                 state.flags = f.bits();
+            }
+            zwlr_screencopy_frame_v1::Event::Damage {
+                x,
+                y,
+                width,
+                height,
+            } => {
+                if width > 0 && height > 0 {
+                    state
+                        .damage_rects
+                        .push(Rect::new(x as i32, y as i32, width, height));
+                }
             }
             zwlr_screencopy_frame_v1::Event::Ready { .. } => {
                 state.done = true;
@@ -338,6 +351,7 @@ pub fn capture_wl_shm_frame() -> Result<OwnedLinearFrame, String> {
     let mut state = CaptureState {
         shm,
         buffer_info: None,
+        damage_rects: Vec::new(),
         flags: 0,
         done: false,
         failed: false,
@@ -478,13 +492,34 @@ pub fn run_gate0_probe(bench_iterations: usize) -> Result<Gate0ProbeReport, Stri
     })
 }
 
-/// Persistent Wayland `zwlr_screencopy_manager_v1` `FrameSource` using linear `wl_shm` buffers.
+struct ShmBufferCache {
+    _file: fs::File,
+    mmap: MmapMut,
+    pool: wl_shm_pool::WlShmPool,
+    wl_buf: wl_buffer::WlBuffer,
+    format: ShmFormat,
+    width: u32,
+    height: u32,
+    stride: u32,
+    byte_size: usize,
+}
+
+impl Drop for ShmBufferCache {
+    fn drop(&mut self) {
+        self.wl_buf.destroy();
+        self.pool.destroy();
+    }
+}
+
+/// Persistent Wayland `zwlr_screencopy_manager_v1` `FrameSource` using a reusable linear `wl_shm` pool.
 pub struct WaylandScreencopyFrameSource {
     conn: Connection,
     queue: wayland_client::EventQueue<CaptureState>,
     screencopy: ZwlrScreencopyManagerV1,
+    screencopy_version: u32,
     output: wl_output::WlOutput,
     state: CaptureState,
+    shm_cache: Option<ShmBufferCache>,
     scale_factor: f32,
 }
 
@@ -520,13 +555,15 @@ impl WaylandScreencopyFrameSource {
         let qh = queue.handle();
         let reg = display.get_registry(&qh, ());
 
+        let screencopy_version = sc_ver.min(3);
         let shm: wl_shm::WlShm = reg.bind(shm_name, shm_ver.min(1), &qh, ());
-        let screencopy: ZwlrScreencopyManagerV1 = reg.bind(sc_name, sc_ver.min(3), &qh, ());
+        let screencopy: ZwlrScreencopyManagerV1 = reg.bind(sc_name, screencopy_version, &qh, ());
         let output: wl_output::WlOutput = reg.bind(out_name, out_ver.min(4), &qh, ());
 
         let mut state = CaptureState {
             shm,
             buffer_info: None,
+            damage_rects: Vec::new(),
             flags: 0,
             done: false,
             failed: false,
@@ -539,8 +576,10 @@ impl WaylandScreencopyFrameSource {
             conn,
             queue,
             screencopy,
+            screencopy_version,
             output,
             state,
+            shm_cache: None,
             scale_factor: if scale_factor > 0.0 {
                 scale_factor
             } else {
@@ -564,6 +603,7 @@ impl FrameSource for WaylandScreencopyFrameSource {
     fn capture_linear_frame(&mut self) -> Result<(OwnedLinearFrame, Vec<Rect>), String> {
         let qh = self.queue.handle();
         self.state.buffer_info = None;
+        self.state.damage_rects.clear();
         self.state.flags = 0;
         self.state.done = false;
         self.state.failed = false;
@@ -589,23 +629,51 @@ impl FrameSource for WaylandScreencopyFrameSource {
         let byte_size = (stride as usize)
             .checked_mul(height as usize)
             .ok_or_else(|| "Buffer size overflow".to_string())?;
-        let (file, mmap) = create_shm_backing(byte_size)?;
 
-        let pool = self
-            .state
-            .shm
-            .create_pool(file.as_fd(), byte_size as i32, &qh, ());
-        let wl_buf = pool.create_buffer(
-            0,
-            width as i32,
-            height as i32,
-            stride as i32,
-            shm_fmt,
-            &qh,
-            (),
-        );
+        let had_cache = self.shm_cache.as_ref().is_some_and(|c| {
+            c.format == shm_fmt
+                && c.width == width
+                && c.height == height
+                && c.stride == stride
+                && c.byte_size == byte_size
+        });
 
-        frame.copy(&wl_buf);
+        if !had_cache {
+            self.shm_cache = None;
+            let (file, mmap) = create_shm_backing(byte_size)?;
+            let pool = self
+                .state
+                .shm
+                .create_pool(file.as_fd(), byte_size as i32, &qh, ());
+            let wl_buf = pool.create_buffer(
+                0,
+                width as i32,
+                height as i32,
+                stride as i32,
+                shm_fmt,
+                &qh,
+                (),
+            );
+            self.shm_cache = Some(ShmBufferCache {
+                _file: file,
+                mmap,
+                pool,
+                wl_buf,
+                format: shm_fmt,
+                width,
+                height,
+                stride,
+                byte_size,
+            });
+        }
+
+        let cache = self.shm_cache.as_ref().expect("shm cache initialized");
+        if had_cache && self.screencopy_version >= 2 {
+            frame.copy_with_damage(&cache.wl_buf);
+        } else {
+            frame.copy(&cache.wl_buf);
+        }
+
         while !self.state.done && !self.state.failed {
             self.queue
                 .blocking_dispatch(&mut self.state)
@@ -614,14 +682,13 @@ impl FrameSource for WaylandScreencopyFrameSource {
         let _ = self.conn.flush();
 
         if self.state.failed {
-            wl_buf.destroy();
-            pool.destroy();
             frame.destroy();
             return Err("zwlr_screencopy_frame_v1 reported Failed".to_string());
         }
 
         let mut data = vec![0u8; byte_size];
         let y_invert = (self.state.flags & 1) != 0;
+        let mmap = &self.shm_cache.as_ref().expect("shm cache alive").mmap;
         if y_invert {
             let row_len = stride as usize;
             for y in 0..height as usize {
@@ -634,8 +701,7 @@ impl FrameSource for WaylandScreencopyFrameSource {
             data.copy_from_slice(&mmap[..byte_size]);
         }
 
-        wl_buf.destroy();
-        pool.destroy();
+        let damage_rects = std::mem::take(&mut self.state.damage_rects);
         frame.destroy();
 
         Ok((
@@ -647,7 +713,7 @@ impl FrameSource for WaylandScreencopyFrameSource {
                 format: pixel_format,
                 scale_factor: self.scale_factor,
             },
-            Vec::new(),
+            damage_rects,
         ))
     }
 }

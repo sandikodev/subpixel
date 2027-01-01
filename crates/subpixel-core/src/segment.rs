@@ -86,14 +86,19 @@ pub fn extract_visual_boxes(
             let mut y = y0;
             while y < y1 {
                 let row = frame.row(y);
-                let row_below = frame.row(y + 2);
+                let row_d1 = frame.row(y + 1);
+                let row_d2 = frame.row(y + 2);
                 let mut x = x0;
                 while x < x1 {
                     let off = (x as usize) * bpp;
                     let c = frame.format.luma_at(&row[off..off + 4]) as i32;
-                    let r = frame.format.luma_at(&row[off + 8..off + 12]) as i32;
-                    let d = frame.format.luma_at(&row_below[off..off + 4]) as i32;
-                    let grad = (c - r).abs() + (c - d).abs();
+                    let r1 = frame.format.luma_at(&row[off + bpp..off + bpp + 4]) as i32;
+                    let r2 = frame.format.luma_at(&row[off + bpp * 2..off + bpp * 2 + 4]) as i32;
+                    let d1 = frame.format.luma_at(&row_d1[off..off + 4]) as i32;
+                    let d2 = frame.format.luma_at(&row_d2[off..off + 4]) as i32;
+                    // Max of 1px and 2px finite differences catches both 1px hairlines and 2px borders.
+                    let grad =
+                        (c - r1).abs().max((c - r2).abs()) + (c - d1).abs().max((c - d2).abs());
                     if grad >= 22 {
                         high_grad += 1;
                     }
@@ -278,10 +283,19 @@ pub fn inspect_patch(frame: &LinearFrameSlice<'_>, rect: Rect) -> Option<PatchIn
     })
 }
 
-/// Measure contrast/edge energy inside an existing bounding box (for AT-SPI2 cross-validation).
+/// Measure structural edge density inside an existing bounding box (for AT-SPI2 cross-validation).
+///
+/// Requires genuine edge density rather than raw `max-min` spread so a single stray bright pixel
+/// cannot promote an empty rectangle to `hybrid(semantic+byte)`.
 pub fn region_edge_score(frame: &LinearFrameSlice<'_>, rect: Rect) -> f32 {
     inspect_patch(frame, rect)
-        .map(|p| (p.edge_density * 2.0 + p.non_uniform_ratio * 0.5).min(1.0))
+        .map(|p| {
+            if p.edge_density < 0.02 {
+                0.0
+            } else {
+                (p.edge_density * 2.5 + p.non_uniform_ratio * 0.15).min(1.0)
+            }
+        })
         .unwrap_or(0.0)
 }
 
@@ -324,6 +338,24 @@ mod tests {
         assert!(b.y <= 32 && b.y + b.height as i32 >= 64);
 
         let patch = inspect_patch(&slice, Rect::new(32, 32, 64, 32)).unwrap();
+        assert!(patch.edge_density > 0.0);
+
+        // Single stray bright pixel inside an otherwise uniform background must score 0.0
+        let mut flat = OwnedLinearFrame {
+            data: [24, 24, 24, 255].repeat(64 * 64),
+            width: 64,
+            height: 64,
+            stride: 64 * 4,
+            format: PixelFormat::Bgra8,
+            scale_factor: 1.0,
+        };
+        flat.data[100 * 4] = 255;
+        flat.data[100 * 4 + 1] = 255;
+        flat.data[100 * 4 + 2] = 255;
+        assert_eq!(
+            region_edge_score(&flat.as_slice(), Rect::new(0, 0, 64, 64)),
+            0.0
+        );
         assert!(patch.edge_density > 0.01);
         assert!(patch.max_luma > 200);
     }

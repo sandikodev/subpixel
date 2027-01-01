@@ -372,22 +372,30 @@ impl InputSink for WaylandVirtualInputSink {
                 self.flush_sync()
             }
             InputEvent::TypeText(text) => {
+                let mut skipped_non_ascii = 0usize;
                 for ch in text.chars() {
                     if let Some((evdev_code, shift)) = char_to_evdev(ch) {
-                        let mods = if shift { 1u32 } else { 0u32 };
                         if shift {
                             self.keyboard.modifiers(1, 0, 0, 0);
                         }
                         let ts = self.time_ms();
                         self.keyboard.key(ts, evdev_code, KeyState::Pressed.into());
                         self.keyboard
-                            .key(ts + 4, evdev_code, KeyState::Released.into());
-                        if mods != 0 {
+                            .key(ts + 2, evdev_code, KeyState::Released.into());
+                        if shift {
                             self.keyboard.modifiers(0, 0, 0, 0);
                         }
-                        self.flush_sync()?;
-                        thread::sleep(Duration::from_millis(4));
+                        let _ = self.conn.flush();
+                        thread::sleep(Duration::from_millis(2));
+                    } else {
+                        skipped_non_ascii += 1;
                     }
+                }
+                self.flush_sync()?;
+                if skipped_non_ascii > 0 {
+                    eprintln!(
+                        "subpixel-mcp warning: TypeText skipped {skipped_non_ascii} non-ASCII character(s) unsupported by US evdev keymap"
+                    );
                 }
                 Ok(())
             }

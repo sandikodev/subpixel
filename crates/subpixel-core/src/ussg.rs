@@ -49,12 +49,32 @@ fn rect_contains_point(r: &Rect, x: i32, y: i32) -> bool {
 }
 
 #[inline]
-fn rects_overlap(a: &Rect, b: &Rect) -> bool {
-    let ax2 = a.x.saturating_add(a.width as i32);
-    let ay2 = a.y.saturating_add(a.height as i32);
-    let bx2 = b.x.saturating_add(b.width as i32);
-    let by2 = b.y.saturating_add(b.height as i32);
-    a.x < bx2 && ax2 > b.x && a.y < by2 && ay2 > b.y
+fn rect_intersection_area(a: &Rect, b: &Rect) -> u64 {
+    let x0 = a.x.max(b.x);
+    let y0 = a.y.max(b.y);
+    let x1 =
+        a.x.saturating_add(a.width as i32)
+            .min(b.x.saturating_add(b.width as i32));
+    let y1 =
+        a.y.saturating_add(a.height as i32)
+            .min(b.y.saturating_add(b.height as i32));
+    if x1 > x0 && y1 > y0 {
+        (x1 - x0) as u64 * (y1 - y0) as u64
+    } else {
+        0
+    }
+}
+
+/// Stable spatial UID for a byte-segmented region (independent of list position).
+fn byte_box_uid(rect: &Rect, signature: u64) -> String {
+    format!(
+        "b_{}_{}_{}_{}_{:04x}",
+        rect.x.div_euclid(8),
+        rect.y.div_euclid(8),
+        rect.width / 8,
+        rect.height / 8,
+        signature & 0xffff
+    )
 }
 
 /// Determine whether a screen point is occluded by a higher-z overlay or non-focused foreground window.
@@ -170,8 +190,8 @@ pub fn build_ussg(
         }
     }
 
-    // Fill gaps with byte-segmented visual boxes that do not heavily duplicate semantic boxes
-    for (idx, vb) in visual_boxes.iter().enumerate() {
+    // Fill gaps with byte-segmented visual boxes that do not substantially duplicate semantic boxes
+    for vb in visual_boxes {
         if nodes.len() >= max_nodes {
             break;
         }
@@ -183,19 +203,30 @@ pub fn build_ussg(
         );
         let cx = logical_rect.x + (logical_rect.width as i32) / 2;
         let cy = logical_rect.y + (logical_rect.height as i32) / 2;
+        let vb_area = logical_rect.area().max(1);
 
-        let already_covered = nodes
-            .iter()
-            .any(|n| n.source.starts_with("hybrid") && rects_overlap(&n.rect, &logical_rect));
+        let already_covered = nodes.iter().any(|n| {
+            if !n.source.starts_with("hybrid") {
+                return false;
+            }
+            let inter = rect_intersection_area(&n.rect, &logical_rect);
+            if inter == 0 {
+                return false;
+            }
+            let n_area = n.rect.area().max(1);
+            // Suppress only true duplicates (high mutual overlap), keeping nested/adjacent controls.
+            (inter as f64 / vb_area as f64) >= 0.75 && (inter as f64 / n_area as f64) >= 0.50
+        });
         if already_covered {
             continue;
         }
 
-        let occluded = overlays
-            .iter()
-            .any(|o| rect_contains_point(&o.rect, cx, cy));
+        let occluded = find_occluding_surface(cx, cy, win_slice, active_id).is_some()
+            || overlays
+                .iter()
+                .any(|o| rect_contains_point(&o.rect, cx, cy));
         nodes.push(UssgNode {
-            uid: format!("b_{idx:03}_{:04x}", vb.signature & 0xffff),
+            uid: byte_box_uid(&logical_rect, vb.signature),
             source: "byte_segment".to_string(),
             role: "visual_region".to_string(),
             label: None,
@@ -332,5 +363,49 @@ mod tests {
         );
         assert_eq!(ussg.nodes.len(), 1);
         assert!(ussg.nodes[0].occluded);
+    }
+
+    #[test]
+    fn byte_box_uids_stay_stable_when_other_boxes_are_inserted() {
+        let frame = OwnedLinearFrame {
+            data: [30, 30, 46, 255].repeat(128 * 96),
+            width: 128,
+            height: 96,
+            stride: 128 * 4,
+            format: PixelFormat::Bgra8,
+            scale_factor: 1.0,
+        };
+        let box_target = VisualBox {
+            rect: Rect::new(64, 48, 32, 24),
+            edge_density: 0.35,
+            signature: 0xabcd,
+        };
+        let box_new = VisualBox {
+            rect: Rect::new(8, 8, 24, 16),
+            edge_density: 0.5,
+            signature: 0x9999,
+        };
+
+        let g1 = build_ussg(
+            1,
+            "eDP-1",
+            &frame.as_slice(),
+            None,
+            None,
+            std::slice::from_ref(&box_target),
+            16,
+        );
+        let g2 = build_ussg(
+            2,
+            "eDP-1",
+            &frame.as_slice(),
+            None,
+            None,
+            &[box_new, box_target],
+            16,
+        );
+        let diff = diff_ussg(&g1, &g2);
+        assert_eq!(diff.removed_uids.len(), 0);
+        assert_eq!(diff.added_nodes.len(), 1);
     }
 }

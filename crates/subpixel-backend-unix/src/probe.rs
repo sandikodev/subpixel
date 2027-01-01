@@ -135,16 +135,19 @@ pub fn probe_unix_platform() -> Result<UnixBackendBundle, String> {
         "active linear wl_shm source",
     );
 
-    // Ensure logical_bounds even without Sway/Hyprland IPC
-    let (sample_frame, _) = frame_source.capture_linear_frame()?;
-    let logical_bounds = logical_bounds_hint.unwrap_or_else(|| {
-        Rect::new(
-            0,
-            0,
-            ((sample_frame.width as f32) / display_scale).round() as u32,
-            ((sample_frame.height as f32) / display_scale).round() as u32,
-        )
-    });
+    // Only run an initial probe capture when no compositor IPC gave us logical output bounds.
+    let logical_bounds = match logical_bounds_hint {
+        Some(b) => b,
+        None => {
+            let (sample_frame, _) = frame_source.capture_linear_frame()?;
+            Rect::new(
+                0,
+                0,
+                ((sample_frame.width as f32) / display_scale).round() as u32,
+                ((sample_frame.height as f32) / display_scale).round() as u32,
+            )
+        }
+    };
 
     // Generic wlroots foreign-toplevel fallback (covers Labwc, River, Wayfire, etc.)
     if window_source.is_none()
@@ -218,8 +221,8 @@ pub fn probe_unix_platform() -> Result<UnixBackendBundle, String> {
 
     let level = match (&window_source, &semantic_source) {
         (Some(_), Some(_)) => CapabilityLevel::Full,
-        (Some(_), None) => CapabilityLevel::VisualAndWindow,
-        (None, _) => CapabilityLevel::MinimalByteOnly,
+        (Some(_), None) | (None, Some(_)) => CapabilityLevel::VisualAndWindow,
+        (None, None) => CapabilityLevel::MinimalByteOnly,
     };
 
     let manifest = CapabilityManifest {
